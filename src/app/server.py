@@ -29,7 +29,7 @@ def create_app(config_path: str | Path | None = None) -> FastAPI:
     cfg = load_config(config_path)
     pipeline = SurveillancePipeline(cfg)
 
-    app = FastAPI(title="Akriti Indian-Context CCTV Threat Detection", version="1.0.0")
+    app = FastAPI(title="An Intelligent Threat Detection Framework for Smart Surveillance", version="1.0.0")
     web_dir = PROJECT_ROOT / "web"
     outputs_dir = PROJECT_ROOT / "outputs"
     uploads_dir = outputs_dir / "uploads"

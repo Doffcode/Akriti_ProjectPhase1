@@ -1,6 +1,6 @@
 # Methodology and Algorithmic Formulations
 
-This chapter details the mathematical formulations, state machines, and behavioral heuristics implemented across the four modules of Akriti Surveillance.
+This chapter details the mathematical formulations, state machines, and behavioral heuristics implemented across the four modules of the proposed smart surveillance threat detection framework.
 
 ## Module 1: Indian-Context Weapon Detection and Escalation
 

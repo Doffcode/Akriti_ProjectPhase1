@@ -1,6 +1,6 @@
-# Akriti Surveillance — Indian-Context Modular CCTV Threat Detection
+# An Intelligent Threat Detection Framework for Smart Surveillance
 
-Modular surveillance system designed for Indian CCTV environments, combining three independent, integrable detection modules with a multi-modal Threat Fusion Engine, FastAPI backend, and Web Dashboard.
+Modular Indian-context CCTV surveillance framework combining three independent, integrable detection modules with a multi-modal Threat Fusion Engine, FastAPI backend, and Web Dashboard.
 
 > **Real-Data Policy:** No synthetic images, synthetic videos, or synthetic compositing augmentations (`mosaic`, `mixup`, `copy_paste`) are used in training, validation, or testing.
 

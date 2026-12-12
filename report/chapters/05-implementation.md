@@ -35,7 +35,7 @@ A foundational design requirement of this project is strict adherence to authent
 
 ## Deployment Interfaces and Evidence Persistence
 
-Beyond training scripts, Akriti Surveillance ships as a full-stack application controlled by `configs/default.yaml`:
+Beyond training scripts, the framework ships as a full-stack smart surveillance application controlled by `configs/default.yaml`:
 
 - **FastAPI Web Server (`src/app/server.py`):** Provides a Representational State Transfer (REST) Application Programming Interface (API) exposing health diagnostics (`/api/health`), dynamic module toggles (`/api/modules/toggle`), uploaded video analysis returning annotated MP4 URLs and timelines (`/api/analyze/upload`), incident query endpoints (`/api/incidents`), and real-time webcam or RTSP frame streaming over WebSockets (`/ws/stream`).
 - **Interactive Web Dashboard (`web/index.html`, `web/app.js`):** Allows operators to toggle individual Weapon, Expression, and Movement modules live, inspect bounding boxes with Heads-Up Display (HUD) telemetry, and browse captured evidence clips.

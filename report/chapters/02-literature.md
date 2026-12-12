@@ -30,7 +30,7 @@ Both pose-based violence analysis and multi-second stalking detection fail if pe
 
 @tbl-lit-summary contrasts prior representative works with the integrated design developed in this thesis.
 
-| Domain & Approach | Core Technique | Primary Limitation for Indian CCTV | Contribution in Akriti Surveillance |
+| Domain & Approach | Core Technique | Primary Limitation for Indian CCTV | Contribution in Proposed Framework |
 | :--- | :--- | :--- | :--- |
 | Weapon Appearance & Pose (Ruiz-Santaquiteria et al.) | Parallel hand-pose & appearance CNN | Handgun-only; no blunt *lathi*/rod or concealment state tracking | 3-class Indian taxonomy, ROI zoom, 18-frame memory, gait carry cues |
 | Weaponized Violence (Aremu et al.) | Salient super-image classification | Clip-level classification only; lacks track-level affect or stalking cues | Integrated 3-module frame/track pipeline with Heads-Up Display (HUD) overlays |

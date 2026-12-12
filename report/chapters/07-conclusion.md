@@ -1,6 +1,6 @@
 # Conclusion and Future Work
 
-This thesis presented **Akriti Surveillance**, an end-to-end, modular threat detection platform designed specifically for Indian CCTV environments under a strict zero-synthetic-data engineering standard. By replacing brittle single-clue detectors with a shared YOLOv8n-Pose and BoT-SORT appearance Re-ID tracking backbone feeding four complementary modules, the system addresses overt and occluded Indian-context weapons, pre-assault facial aggression, optical-flow crowd anomalies, close-range pose strikes and falls, and sustained pedestrian stalking.
+This thesis presented **An Intelligent Threat Detection Framework for Smart Surveillance**, an end-to-end, modular platform tailored to Indian CCTV environments under a strict zero-synthetic-data engineering standard. By replacing brittle single-clue detectors with a shared YOLOv8n-Pose and BoT-SORT appearance Re-ID tracking backbone feeding four complementary modules, the system addresses overt and occluded Indian-context weapons, pre-assault facial aggression, optical-flow crowd anomalies, close-range pose strikes and falls, and sustained pedestrian stalking.
 
 ## Summary of Contributions
 

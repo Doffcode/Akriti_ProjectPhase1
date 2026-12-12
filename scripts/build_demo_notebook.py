@@ -18,7 +18,7 @@ def code(src: str) -> nbf.NotebookNode:
 def build_notebook(out_path: Path) -> None:
     nb = nbf.v4.new_notebook()
     nb["metadata"]["kernelspec"] = {
-        "display_name": "Python (Akriti Surveillance)",
+        "display_name": "Python (Smart Surveillance Framework)",
         "language": "python",
         "name": "akriti-venv",
     }
@@ -26,7 +26,7 @@ def build_notebook(out_path: Path) -> None:
     cells = [
         md(
             """
-# Akriti Surveillance — Complete End-to-End Demonstration (Indian Context)
+# An Intelligent Threat Detection Framework for Smart Surveillance — End-to-End Demonstration (Indian Context)
 
 **Works locally AND on Google Colab (one-click `Runtime -> Run all`):**
 - **Local:** Automatically uses `src/`, `weights/`, and `demo_assets/` in this folder — **zero uploads needed**.

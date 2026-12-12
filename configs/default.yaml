@@ -1,4 +1,4 @@
-# Akriti Surveillance — Real-Data Indian-Context CCTV Threat Detection
+# An Intelligent Threat Detection Framework for Smart Surveillance (Indian Context)
 system:
   device: "auto" # "auto", "cuda", or "cpu"
   target_fps: 15

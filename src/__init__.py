@@ -1,1 +1,1 @@
-"""Akriti Surveillance — Modular Indian-context CCTV threat detection suite."""
+"""An Intelligent Threat Detection Framework for Smart Surveillance (Indian Context)."""

@@ -1,7 +1,7 @@
 [project]
-name = "akriti-surveillance"
+name = "intelligent-threat-detection-framework"
 version = "1.0.0"
-description = "Modular Indian-context CCTV threat detection: occlusion-aware weapon detection, facial aggression (NLPCA-SVM), and body movement / violence / following analysis (MCOV-LR + pose kinematics)."
+description = "An Intelligent Threat Detection Framework for Smart Surveillance: Indian-context occlusion-aware weapon detection, facial aggression (NLPCA-SVM), and body movement / violence / following analysis (MCOV-LR + pose kinematics)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

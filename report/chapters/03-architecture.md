@@ -1,6 +1,6 @@
 # System Architecture and Design
 
-To allow independent ablation, selective operator activation, and deterministic integration across heterogeneous detectors, **Akriti Surveillance** adopts a four-tier decoupled architecture (@fig-architecture). Rather than duplicating human detection across separate neural models, a single shared tracking core extracts person bounding boxes, 17-point COCO skeletons, and quality-filtered face crops once per frame, distributing an immutable `FrameContext` contract to three parallel analytical modules and downstream Threat Fusion Engine.
+To allow independent ablation, selective operator activation, and deterministic integration across heterogeneous detectors, the proposed intelligent threat detection framework adopts a four-tier decoupled architecture (@fig-architecture). Rather than duplicating human detection across separate neural models, a single shared tracking core extracts person bounding boxes, 17-point COCO skeletons, and quality-filtered face crops once per frame, distributing an immutable `FrameContext` contract to three parallel analytical modules and downstream Threat Fusion Engine.
 
 ![Four-tier modular architecture connecting the shared tracking backbone, analytical modules, Threat Fusion Engine, and storage/dashboard interfaces.](figures/architecture){#fig-architecture width=80%}
 
