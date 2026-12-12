@@ -1,0 +1,13 @@
+flowchart TD
+  F["Full-Frame (0.22) + ROI Zoom (0.16)"] --> N["Class NMS & Wrist Match (<= 0.50 bh)"]
+  N --> D{"Visible Box?"}
+  D -- "Yes" --> K{"Vel >= 0.45 bh/s\nor Elev >= 48 deg?"}
+  K -- "Yes" --> U["WEAPON_IN_USE"]
+  K -- "No" --> P{"ROI Zoom or\nOverlap?"}
+  P -- "Yes" --> O["WEAPON_PARTIALLY_OCCLUDED"]
+  P -- "No" --> V["WEAPON_PRESENT"]
+  D -- "No" --> M{"Track Memory <= 22f?"}
+  M -- "Hand-to-Hip" --> C1["SUSPECTED_CONCEALED_WEAPON"]
+  M -- "Blocked <= 18f" --> T["TEMPORARILY_OCCLUDED"]
+  M -- "None" --> G{"Walking Gait Asym\n& Waist Reach >= 8f?"}
+  G -- "Yes" --> C2["SUSPECTED_CONCEALED_WEAPON"]

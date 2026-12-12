@@ -1,0 +1,42 @@
+# Glossary
+
+- API: Application Programming Interface
+- AUC: Area Under the Receiver Operating Characteristic Curve
+- BoT-SORT: Bag of Tricks Simple Online and Realtime Tracking
+- CCTV: Closed-Circuit Television
+- CLI: Command-Line Interface
+- CNN: Convolutional Neural Network
+- CPU: Central Processing Unit
+- DLBP: Directional Local Binary Pattern
+- EER: Equal Error Rate
+- FN: False Negative
+- FP: False Positive
+- FPR: False Positive Rate
+- FPS: Frames Per Second
+- GMM: Gaussian Mixture Model
+- HUD: Heads-Up Display
+- HWT: Haar Wavelet Transform
+- ID: Identifier
+- IET: Institution of Engineering and Technology
+- IoU: Intersection over Union
+- KP: Keypoint
+- LA: Approximation Sub-band (Low-Low Haar Wavelet Output)
+- LK: Lucas–Kanade
+- LR: Logistic Regression
+- mAP: Mean Average Precision
+- MCOV: Multi-Region-of-Interest Covariance
+- MOT: Multi-Object Tracking
+- NLPCA: Nonlinear Principal Component Analysis
+- NMS: Non-Maximum Suppression
+- PCA: Principal Component Analysis
+- PR: Precision–Recall
+- RBF: Radial Basis Function
+- RD: Rate of Detection
+- Re-ID: Re-Identification
+- REST: Representational State Transfer
+- ROC: Receiver Operating Characteristic
+- ROI: Region of Interest
+- RTSP: Real-Time Streaming Protocol
+- SGD: Stochastic Gradient Descent
+- SVM: Support Vector Machine
+- UUID: Universally Unique Identifier

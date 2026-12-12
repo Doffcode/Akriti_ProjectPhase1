@@ -1,0 +1,28 @@
+# Introduction
+
+Public safety monitoring in India relies heavily on pervasive Closed-Circuit Television (CCTV) infrastructure deployed across railway platforms, transit hubs, markets, educational campuses, and residential streets [@mandal2026real]. Human operators watching dozens of concurrent camera feeds experience rapid visual fatigue and delayed response, causing critical violent altercations, brandished weapons, or solitary stalking incidents to go unnoticed during live surveillance [@mandal2026real]. Automated video analytics offer a force multiplier for timely intervention, yet standard surveillance models frequently fail when transferred to Indian operating environments without architectural adaptation.
+
+Two structural gaps limit off-the-shelf threat detectors in Indian deployments. First, weapon categories differ markedly from Western firearm-centric benchmarks: altercations in Indian streets and campuses commonly involve improvised or locally prevalent blunt instruments such as wooden *lathis*, sticks, and iron rods alongside knives and handguns. Second, threat intent rarely manifests solely through an unobstructed weapon bounding box. An assailant may partially conceal a blade behind a torso, hold a hidden weapon near the waistband while walking stiffly, display acute facial anger prior to physical contact, or trail a lone pedestrian along an isolated corridor before striking. Relying on a single visual cue therefore produces blind spots whenever lighting degrades, crowd occlusion occurs, or threatening intent is behavioral rather than object-based.
+
+## Problem Statement
+
+Given an uncalibrated monocular RGB CCTV stream operating at typical surveillance frame rates, the objective of this research is to design and validate a unified, modular threat detection platform tailored to Indian operating conditions. Specifically, the system must satisfy four engineering constraints:
+
+1. **Multi-Class Indian-Context Weapon Recognition and State Inference:** Detect `gun`, `knife`, and `blunt_object` (covering wooden *lathis* and iron rods) across full-frame and zoomed views, while classifying whether a weapon is merely present, actively wielded (`WEAPON_IN_USE`), partially occluded, temporarily lost behind crowds, or behaviorally suspected via post-sighting concealment and gait asymmetry.
+2. **Quality-Gated Pre-Escalation Affect Analysis:** Extract subtle facial aggression and victim distress cues per tracked individual via Haar and Gabor Wavelet Transform (HWT), Nonlinear Principal Component Analysis (NLPCA), and Support Vector Machine (SVM) classification, gated by resolution, sharpness, and frontal visibility so degraded CCTV crops do not corrupt fusion scores.
+3. **Scene-Level Motion Anomalies and Trajectory Stalking Detection:** Combine background-foreground motion modeling via Multi-Region-of-Interest Covariance (MCOV) descriptors and Stochastic Gradient Descent (SGD) Logistic Regression (LR) with person-level pose strike/fall kinematics and multi-second pairwise following analysis preserved across occlusions.
+4. **Zero-Synthetic-Data Integrity and Low False-Negative Fusion:** Train and benchmark every model strictly on authentic photographs and real surveillance recordings without synthetic images or pixel-compositing augmentations (mosaic, mixup, or copy-paste), integrating active module outputs in a Threat Fusion Engine calibrated to minimize missed threats while logging queryable forensic evidence.
+
+## Objectives
+
+To realize an end-to-end deployable system rather than isolated notebooks, the thesis pursues five concrete objectives:
+
+1. Curate and unify real-world training and validation datasets across all three analytical domains, mapping regional blunt instruments (`lathi`, stick, rod) onto a cohesive three-class weapon taxonomy alongside real facial expression corpora and genuine CCTV violence recordings.
+2. Engineer a shared YOLOv8n-Pose tracking backbone paired with Bag of Tricks Simple Online and Realtime Tracking (BoT-SORT) appearance Re-Identification for multi-object tracking [@aharon2022bot] so each downstream module consumes a persistent track Identifier (ID), 17-point skeleton coordinates, and quality-verified face crops.
+3. Implement and validate standalone Python modules with standardized data contracts (`FrameContext`, `WeaponDetection`, `ExpressionResult`, `MovementResult`) that can run independently via Command-Line Interface (CLI) flags or toggle dynamically in a live web dashboard.
+4. Construct a weighted and rule-escalated Threat Fusion Engine coupled with rolling video buffering and SQLite plus JSONL evidence persistence.
+5. Quantitatively evaluate each standalone module and the integrated 300-clip end-to-end benchmark, characterizing false-negative reduction versus false-alarm behavior relative to the underlying wavelet-NLPCA and optical-flow MCOV methodologies.
+
+## Thesis Organization
+
+The remainder of this thesis is organized into six chapters. Chapter 2 reviews prior literature across weapon detection, facial expression classification, optical-flow anomaly recognition, and multi-object tracking. Chapter 3 details the four-tier modular architecture, shared tracking backbone, and data contracts. Chapter 4 presents the mathematical models and algorithms for all four system components. Chapter 5 documents dataset curation under the strict real-data policy, training procedures, FastAPI deployment, and automated testing. Chapter 6 analyzes standalone and combined benchmark metrics, comparative baselines, and sensitivity curves. Chapter 7 concludes the thesis with key takeaways and concrete directions for future deployment optimization.

@@ -1,0 +1,51 @@
+title: "Multi-Modal CCTV Threat Detection for Indian Surveillance Contexts: Weapon Presence, Facial Aggression, and Abnormal Movement Analysis"
+profile: thesis
+date: "December 2026"
+citation_style: ieee
+target_pages: [30, 55]
+not_abbreviations:
+  - BGR
+  - C2f
+  - CK
+  - COCO
+  - CRITICAL
+  - CSV
+  - CUDA
+  - D2
+  - DB
+  - DC
+  - DOCX
+  - F1
+  - F2
+  - F3
+  - FER2013
+  - FP16
+  - GPU
+  - HF
+  - HTML
+  - INT8
+  - JPEG
+  - JSON
+  - JSONL
+  - ML
+  - MOG2
+  - MP4
+  - PDF
+  - RAF
+  - RGB
+  - RWF
+  - SCFD
+  - SCVD
+  - SORT
+  - SQLite
+  - TN
+  - TP
+  - UCSD
+  - UI
+  - UMN
+  - URL
+  - YAML
+  - YOLO
+  - YOLOv8
+  - YOLOv8n
+  - YOLOv8s

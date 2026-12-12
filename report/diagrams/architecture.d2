@@ -1,0 +1,49 @@
+direction: down
+
+input: "CCTV / Video / RTSP Input\n(15 fps, max 1280 px)" {
+  shape: rectangle
+}
+
+core: "Shared Tracking Backbone\nYOLOv8n-Pose + BoT-SORT Re-ID\n17-pt Skeletons & Face Quality Gate" {
+  shape: rectangle
+}
+
+ctx: "Standardized FrameContext\n(TrackedPerson[], Keypoints, Face Crops)" {
+  shape: cylinder
+}
+
+modules: {
+  label: "Independent Parallel Analytical Modules"
+  grid-columns: 3
+  horizontal-gap: 16
+  m1: "Module 1: Weapon\nYOLOv8s + ROI Zoom\nOcclusion & Gait Carry" {
+    shape: rectangle
+  }
+  m2: "Module 2: Expression\nHaar + Gabor + NLPCA\nWeighted RBF-SVM" {
+    shape: rectangle
+  }
+  m3: "Module 3: Movement\nMOG2 + LK + MCOV-F2\nStrikes, Falls & Stalking" {
+    shape: rectangle
+  }
+}
+
+fusion: "Module 4: Threat Fusion Engine\nWeights (0.45 / 0.35 / 0.20) & Escalation Rules" {
+  shape: rectangle
+}
+
+outputs: {
+  label: "Persistence & Operator Interfaces"
+  grid-columns: 2
+  horizontal-gap: 20
+  db: "EvidenceStore\nSQLite, JSONL, JPEG & MP4" {
+    shape: cylinder
+  }
+  ui: "FastAPI Web UI & CLI\nModule Toggles & Live HUD" {
+    shape: rectangle
+  }
+}
+
+input -> core -> ctx
+ctx -> modules
+modules -> fusion
+fusion -> outputs

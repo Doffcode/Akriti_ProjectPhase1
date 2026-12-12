@@ -1,0 +1,41 @@
+# Literature Survey
+
+Intelligent visual surveillance spans four coupled sub-problems: weapon localization under real-world clutter, pre-incident facial affect recognition, spatio-temporal violence and trajectory anomaly modeling, and identity-preserving multi-person tracking. This chapter reviews foundational and recent approaches across these domains and contrasts their assumptions against Indian CCTV constraints.
+
+## Visual Weapon Detection and Pose Context
+
+Real-time object detection shifted from multi-stage region proposals to unified single-shot regression with the introduction of You Only Look Once (YOLO) [@redmon2016you], which predicts bounding coordinates and class probabilities jointly over a spatial grid. Subsequent architectural generations culminating in YOLOv8 [@varghese2024yolov8] introduced anchor-free detection heads, decoupled classification/regression branches, and C2f backbone blocks that improve small-object sensitivity on edge Graphics Processing Units (GPUs) —wait let's use GPU carefully (it is in `not_abbreviations`).
+
+Even with high-throughput backbones, small hand-held weapons in wide-angle surveillance suffer from low pixel footprint, motion blur, and partial hand occlusion. Ruiz-Santaquiteria et al. [@ruizsantaquiteria2021handgun] demonstrated that coupling 2D human pose keypoints with visual weapon appearance inside Convolutional Neural Network (CNN) subnetworks substantially boosts precision and reduces false alarms compared to frame-level detectors operating without anatomical context. Similarly, Aremu et al. [@aremu2024ssivd] introduced the Smart-City CCTV Violence Detection (SCVD) benchmark capturing weaponized and non-weaponized urban surveillance scenes, while Mandal et al. [@mandal2026real] constructed a real-world urban Indian weapon dataset combining firearms, knives, and region-specific blunt objects (`iron rods` and wooden sticks) for YOLOv8 detection.
+
+However, existing handgun-centric detectors leave two critical gaps for Indian surveillance: first, they overlook non-firearm street weapons such as bamboo *lathis*, wooden sticks, and metal rods; second, standard frame-by-frame object detectors drop detections instantaneously once a subject pockets a knife behind clothing or steps momentarily behind a bystander. Addressing these gaps motivates multi-scale pose-guided Region of Interest (ROI) cropping combined with temporal track memory and biomechanical gait heuristics.
+
+## Facial Expression and Aggression Recognition
+
+Ekman's foundational taxonomy established universal facial expressions spanning anger, disgust, fear, joy, sadness, and surprise, motivating benchmark datasets such as the Extended Cohn-Kanade (CK+) database [@lucey2010extended] collected under controlled frontal laboratory lighting. To evaluate generalization beyond posed studio imagery, Li et al. [@li2017reliable] introduced the Real-world Affective Faces Database (RAF-DB), exposing classifiers to unconstrained head pose, occlusion, shadows, and age diversity.
+
+Because real-time surveillance feeds yield compact facial crops where deep end-to-end convolutional networks risk overfitting limited domain samples or failing on subtle muscle contrast, hybrid spectral-subspace pipelines remain compelling. Reddy et al. [@reddy2019facial] proposed extracting complementary global facial structure via 2D HWT approximation sub-bands and local directional texture via multi-scale Gabor filter banks, compressing high-dimensional descriptors with a five-layer NLPCA bottleneck autoencoder before variance-weighted feature fusion and Radial Basis Function (RBF) classification using an SVM [@cortes1995support]. Across three CK+ sample subsets (900, 1200, and 1500 images), their weighted NLPCA-SVM achieved 98%, 97.66%, and 96.93% recognition accuracy [@reddy2019facial]. Yet applying laboratory expression pipelines directly to CCTV streams requires explicit face-crop resolution and blur gating to avoid spurious emotion predictions on distant silhouettes.
+
+## Scene Motion Anomalies, Violence, and Following
+
+Surveillance anomaly detection separates broadly into global/local motion field descriptors and deep spatio-temporal video networks. Classic background modeling by Stauffer and Grimson [@staufferadaptive] and its adaptive online refinement (`MOG2`) by Zivkovic [@zivkovic2004improved] isolate foreground pedestrians efficiently via per-pixel Gaussian Mixture Model (GMM) distributions. Over segmented foreground pixels, gradient-based image registration by Lucas and Kanade [@lucas1981iterative] estimates spatial motion flow vectors iteratively without heavy deep optical flow overhead.
+
+Kumaran and Reddy [@kumaran2021classification] synthesized these primitives into an intelligent regression framework: GMM foreground filtering, Gaussian-weighted Lucas–Kanade (LK) velocity fields, and Multi-Region-of-Interest Covariance (MCOV) matrices compactly encoding spatial coordinates, flow magnitudes, and partial flow derivatives, classified via L1-regularized Logistic Regression (LR) trained with online SGD. Their eight-feature descriptor ($F_2$) achieved Area Under the Receiver Operating Characteristic Curve (AUC) scores of 0.9998 (Lawn), 0.9621 (Indoor), and 0.9870 (Plaza) on the UMN benchmark [@kumaran2021classification], alongside 24% Equal Error Rate (EER), 64% Rate of Detection (RD), and 67.8% AUC on UCSD against mixture of dynamic textures and Social Force anomaly baselines [@mahadevan2010anomaly]. Meanwhile, real-world video databases such as RWF-2000 (2,000 real surveillance clips) [@cheng2021rwf] and SCVD [@aremu2024ssivd] show that camera compression and multi-person brawls require pairing scene-level optical flow covariance with skeleton strike kinematics and multi-second trajectory tracking.
+
+## Multi-Object Tracking and Identity Persistence
+
+Both pose-based violence analysis and multi-second stalking detection fail if person bounding-box identifiers fragment whenever two pedestrians cross paths. Early Multi-Object Tracking (MOT) systems discarded low-confidence boxes during association; ByteTrack [@zhang2022bytetrack] addressed occlusion drops via two-stage association matching high- and low-score detections using Kalman motion prediction and Intersection over Union (IoU). However, purely motion-based trackers can still swap identities during close grappling or sudden directional turns common in street altercations. BoT-SORT [@aharon2022bot] strengthens tracking robustness by refining Kalman state estimation, supporting camera motion compensation, and fusing cosine appearance Re-Identification (Re-ID) features with IoU proximity. Integrating BoT-SORT Re-ID into a pose backbone minimizes identity switches across multi-second trailing episodes and weapon occlusion intervals.
+
+## Summary of Literature Gaps
+
+@tbl-lit-summary contrasts prior representative works with the integrated design developed in this thesis.
+
+| Domain & Approach | Core Technique | Primary Limitation for Indian CCTV | Contribution in Akriti Surveillance |
+| :--- | :--- | :--- | :--- |
+| Weapon Appearance & Pose (Ruiz-Santaquiteria et al.) | Parallel hand-pose & appearance CNN | Handgun-only; no blunt *lathi*/rod or concealment state tracking | 3-class Indian taxonomy, ROI zoom, 18-frame memory, gait carry cues |
+| Weaponized Violence (Aremu et al.) | Salient super-image classification | Clip-level classification only; lacks track-level affect or stalking cues | Integrated 3-module frame/track pipeline with Heads-Up Display (HUD) overlays |
+| Facial Expression (Reddy et al.) | HWT + Gabor + NLPCA + Weighted RBF-SVM | Validated on clean studio CK+ faces; lacks blur gating & risk mapping | Combined CK+ and RAF-DB training, Laplacian/size gate, aggression/distress risk |
+| Crowd Motion Anomaly (Kumaran & Reddy) | GMM + Weighted LK + MCOV-F2 + SGD-LR | Scene-level motion only; cannot isolate pairwise stalking or pose falls | MCOV-F2 global & 3x4 grid anomaly fused with strike/fall & stalking rules |
+| Multi-Object Tracking (Aharon et al.) | Kalman filter + IoU + Appearance Re-ID | Standalone tracker without behavioral or weapon state memory | Unified YOLOv8n-Pose + BoT-SORT backbone feeding all 3 threat modules |
+
+: Comparative summary of surveyed methods, identified gaps, and thesis contributions. {#tbl-lit-summary}

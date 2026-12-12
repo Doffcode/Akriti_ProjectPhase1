@@ -1,0 +1,53 @@
+# Datasets, Training Protocol, and System Implementation
+
+A foundational design requirement of this project is strict adherence to authentic real-world data across all training, validation, and testing stages. Generative imagery, synthetic video renders, and pixel-compositing augmentations are completely excluded so that reported performance reflects genuine camera physics, real lighting contrast, and natural human pose mechanics.
+
+## Real-World Dataset Curation
+
+@tbl-datasets summarizes the curated datasets spanning all three analytical modules and combined system evaluation.
+
+| Module | Data Sources | Taxonomy / Labels | Sample Volume | Policy Constraints |
+| :--- | :--- | :--- | :--- | :--- |
+| Weapon Detector (`Module 1`) | Zenodo Dangerous Items, HF WeaponDetection\_Grouped, real *lathi*/rod YOLO data | `gun`, `knife`, `blunt_object` | 2,544 held-out images (2,627 instances) | Real images only; mosaic, mixup, and copy-paste set to 0.0 |
+| Facial Expression (`Module 2`) | CK+ (927 images) and RAF-DB (4,500 images) | `anger`, `disgust`, `fear`, `joy`, `sad`, `surprise` | 5,427 faces (3,798 train / 1,629 test) | Quality gate enforces face size $\ge 22$ px and Laplacian $\ge 15.0$ |
+| Movement & Violence (`Module 3`) | SCFD / SCVD real CCTV surveillance clips | `normal` vs `abnormal` | 300 clips (150 normal / 150 abnormal); 2,491 test windows | Max 180 frames/clip at 15 FPS and 480 px width for training |
+| End-to-End Integration (`Module 4`) | SCVD balanced real CCTV evaluation split | `normal` vs `threat` | 300 real clips (150 normal / 150 threat) | Evaluated at `threshold = 0.32` without synthetic clips |
+
+: Summary of real-world training and held-out benchmark datasets. {#tbl-datasets}
+
+### Indian-Context Weapon Dataset Preparation
+
+`training/datasets/prepare_indian_weapon_dataset.py` consolidates multiple public real-image collections while normalizing label synonyms (`pistol`, `handgun`, `rifle` $\to$ `gun`; `blade`, `machete`, `dagger` $\to$ `knife`; `stick`, `lathi`, `iron_rod`, `baseball_bat` $\to$ `blunt_object`) into three target classes. Negative background frames with empty label files are preserved, so the detector encounters non-threatening hand-held objects such as mobile phones during training without fabricating cropped pastes.
+
+### Real Facial Affect Corpus
+
+`training/datasets/prepare_expression_dataset.py` merges controlled frontal expression sequences from CK+ [@lucey2010extended] (927 frames) with unconstrained wild surveillance-like faces from RAF-DB [@li2017reliable] (4,500 frames), totaling 5,427 labeled images across six classes: `anger` (1,126), `disgust` (392), `fear` (154), `joy` (2,100), `sad` (874), and `surprise` (781). Using a fixed random seed, `train_test_split` creates a stratified 70/30 split yielding 3,798 training faces and 1,629 held-out evaluation faces.
+
+### Real Surveillance Motion Benchmarks
+
+`training/datasets/prepare_movement_dataset.py` organizes real surveillance camera videos into binary `normal` and `abnormal` pools drawn from benchmarks including SCVD [@aremu2024ssivd] and the RWF-2000 violence database [@cheng2021rwf] (150 normal and 150 abnormal clips in the evaluated SCFD benchmark). For `MCOV` regression training (`training/train_movement_mcov.py`), up to 180 frames per video are sampled at 15 FPS and 480 px width, producing 4-frame window descriptors split 70/30 with stratification across 2,491 evaluation windows.
+
+## Model Training Configuration
+
+1. **Weapon YOLOv8s Training (`training/train_weapon_yolo.py`):** Initialized from `yolov8s.pt` and fine-tuned on the consolidated object detection dataset [@varghese2024yolov8] for 50 epochs at image resolution 640 px and batch size 16 (`2849.14` s total wall time). Crucially, `mosaic=0.0`, `mixup=0.0`, and `copy_paste=0.0` disable all synthetic image-blending augmentations. Final weights are persisted to `weights/weapon_indian_yolov8.pt`.
+2. **Paper 1 NLPCA-SVM Training (`training/train_expression_nlpca.py`):** Trains the two 5-layer NLPCA encoders (Haar global branch and Gabor local branch) for 80 Adam epochs on CUDA, standardizes encoded features, computes variance feature weights, and fits the balanced RBF-SVM classifier (`C=3.0`). Serialized model state (`weights/expression_nlpca_svm.joblib`) handles CPU/GPU loading transparently across PyTorch versions.
+3. **Paper 2 MCOV-LR Training (`training/train_movement_mcov.py`):** Computes standardized 36-dimensional $F_2$ upper-triangular covariance vectors across real CCTV videos and optimizes L1-regularized Logistic Regression (`SGDClassifier`, `alpha=1e-4`, 1,000 max iterations) saved to `weights/movement_mcov_lr.joblib`.
+
+## Deployment Interfaces and Evidence Persistence
+
+Beyond training scripts, Akriti Surveillance ships as a full-stack application controlled by `configs/default.yaml`:
+
+- **FastAPI Web Server (`src/app/server.py`):** Provides a Representational State Transfer (REST) Application Programming Interface (API) exposing health diagnostics (`/api/health`), dynamic module toggles (`/api/modules/toggle`), uploaded video analysis returning annotated MP4 URLs and timelines (`/api/analyze/upload`), incident query endpoints (`/api/incidents`), and real-time webcam or RTSP frame streaming over WebSockets (`/ws/stream`).
+- **Interactive Web Dashboard (`web/index.html`, `web/app.js`):** Allows operators to toggle individual Weapon, Expression, and Movement modules live, inspect bounding boxes with Heads-Up Display (HUD) telemetry, and browse captured evidence clips.
+- **Command-Line Runner (`cli.py`) & Benchmark Harness (`training/evaluate_combined.py`):** Supports headless execution (`--mode full|weapon|expression|movement`) as well as sharded clip benchmarking exported to JSON.
+- **Evidence Store (`src/fusion/evidence.py`):** Whenever `ThreatLevel >= MEDIUM` clears the 8.0 s alert cooldown, writes an annotated JPEG snapshot, dumps the 45-frame (3.0 s) rolling MP4 video buffer, appends an audit record to `incidents.jsonl`, and inserts a queryable row keyed by Universally Unique Identifier (UUID) into SQLite (`incidents.db`).
+
+## Verification and Unit Test Suite
+
+Correctness of geometric contracts, mathematical dimensions, tracking logic, and REST endpoints is verified by 13 deterministic unit tests (`tests/`) executed with `pytest`, all passing in 1.92 s:
+
+- `test_api.py`: Verifies FastAPI health telemetry and independent module enable/disable toggles.
+- `test_core.py`: Checks YAML configuration merging, bounding-box IoU and expansion math, and skeleton Keypoint confidence filtering.
+- `test_paper_features.py`: Validates exact feature vector dimensions (`LA` 256 dims, Gabor 1,280 dims, Lucas–Kanade velocity maps, and `MCOV` covariance dimensions 10, 36, and 105 for $F_1$, $F_2$, and $F_3$).
+- `test_weapon_logic.py`: Tests Indian weapon alias normalization (`lathi`, `iron_rod`, `machete`), cross-pass NMS deduplication, wrist association, and concealed-carry asymmetric gait detection versus symmetric normal walking.
+- `test_movement_and_fusion.py`: Tests multi-second following detection, sudden posture-collapse fall alerts, `WEAPON_IN_USE` CRITICAL escalation, cooldown suppression, and multi-modal escalation rules.
