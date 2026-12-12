@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akriti CCTV Threat Detection (Indian Context)</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Akriti Surveillance</h1>
+      <p>Modular Indian-Context CCTV Threat Detection (Weapons · Facial Aggression · Movement & Following)</p>
+    </div>
+    <div id="status-badge" class="badge">Connecting...</div>
+  </header>
+
+  <main class="grid">
+    <section class="card controls">
+      <h2>1. Independent Module Controls</h2>
+      <div class="toggles">
+        <label><input type="checkbox" id="mod-weapon" checked /> Weapon Detector (Present / In-Use / Occluded / Concealed)</label>
+        <label><input type="checkbox" id="mod-expression" checked /> Facial Expression (Paper 1: NLPCA-SVM Aggression/Distress)</label>
+        <label><input type="checkbox" id="mod-movement" checked /> Body Movement & Following (Paper 2: MCOV-LR + Pose + Stalking)</label>
+      </div>
+
+      <h2>2. Video Upload Analysis</h2>
+      <form id="upload-form">
+        <input type="file" id="video-file" accept="video/*" required />
+        <button type="submit">Analyze CCTV Clip</button>
+      </form>
+      <div id="upload-status"></div>
+
+      <h2>3. Live Stream / RTSP / Webcam</h2>
+      <div class="stream-row">
+        <input type="text" id="stream-source" value="0" placeholder="0 for webcam or rtsp://..." />
+        <button id="btn-start-stream" type="button">Start Stream</button>
+        <button id="btn-stop-stream" type="button" class="secondary">Stop</button>
+      </div>
+    </section>
+
+    <section class="card viewer">
+      <h2>Live / Annotated Output</h2>
+      <div class="media-box">
+        <img id="live-frame" alt="Live annotated CCTV frame" hidden />
+        <video id="result-video" controls hidden></video>
+        <div id="empty-placeholder">Upload a CCTV clip or start a live stream to inspect detections.</div>
+      </div>
+      <div id="live-summary" class="summary-bar"></div>
+    </section>
+
+    <section class="card incidents">
+      <div class="row-between">
+        <h2>Incident Log & Evidence</h2>
+        <button id="btn-refresh-incidents" type="button" class="secondary">Refresh</button>
+      </div>
+      <div id="incidents-list"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

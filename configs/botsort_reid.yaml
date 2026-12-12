@@ -1,0 +1,18 @@
+# BoT-SORT with Appearance Re-ID for crowded Indian CCTV scenes
+# Reduces ID switches across occlusions and crossings (important for Following & Weapon track memory).
+# Set gmc_method to "sparseOptFlow" for PTZ / shaking cameras, or "none" for fixed wall/ceiling CCTV.
+
+tracker_type: botsort
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.25
+track_buffer: 45
+match_thresh: 0.8
+fuse_score: True
+
+gmc_method: none
+
+proximity_thresh: 0.5
+appearance_thresh: 0.8
+with_reid: True
+model: auto

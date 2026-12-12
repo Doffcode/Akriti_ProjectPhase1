@@ -1,0 +1,91 @@
+# Akriti Surveillance — Real-Data Indian-Context CCTV Threat Detection
+system:
+  device: "auto" # "auto", "cuda", or "cpu"
+  target_fps: 15
+  max_frame_width: 1280
+  save_evidence: true
+  evidence_dir: "outputs/evidence"
+  db_path: "outputs/incidents.db"
+  pre_event_seconds: 3.0
+  post_event_seconds: 3.0
+  alert_cooldown_seconds: 8.0
+
+core:
+  person_model: "yolov8n.pt"
+  pose_model: "yolov8n-pose.pt"
+  tracker_config: "configs/botsort_reid.yaml" # "configs/botsort_reid.yaml" (Re-ID, fewer ID swaps) or "bytetrack.yaml" (fastest)
+  person_conf: 0.25
+  pose_conf: 0.25
+  face_min_size_px: 22
+  face_blur_min_laplacian: 15.0
+
+modules:
+  weapon:
+    enabled: true
+    model_path: "weights/weapon_indian_yolov8.pt"
+    fallback_model_path: "yolov8n.pt"
+    classes: ["gun", "knife", "blunt_object"]
+    conf_threshold: 0.22
+    partial_occlusion_conf: 0.16 # threshold inside zoomed person & wrist ROIs
+    enable_roi_zoom: true
+    enable_wrist_zoom: true
+    roi_zoom_padding: 0.28
+    temporal_persistence_frames: 2
+    occlusion_memory_frames: 18 # retain TEMPORARILY_OCCLUDED across short blocks
+    wrist_link_distance_ratio: 0.50 # fraction of person bbox height
+    in_use_wrist_velocity_norm: 0.45 # body-heights/sec indicating swinging/thrusting
+    in_use_arm_elevation_deg: 48.0 # raised/aiming arm angle
+    concealed_flag:
+      enabled: true
+      history_window_frames: 45
+      gait_asymmetry_ratio: 2.2
+      min_walking_hip_displacement: 0.14
+      waist_reach_frames: 8
+      post_sighting_concealment_frames: 22
+
+  expression:
+    enabled: true
+    backend: "nlpca_svm" # Paper 1: HWT(LA) + Gabor(4x5) + NLPCA + Weighted Fusion + RBF-SVM
+    weights_path: "weights/expression_nlpca_svm.joblib"
+    emotions: ["anger", "disgust", "fear", "joy", "sad", "surprise"]
+    gabor_scales: 4
+    gabor_orientations: 5
+    nlpca_compression_ratio: 20
+    rolling_window_frames: 6
+    aggression_threshold: 0.42 # anger + disgust weighted score
+    distress_threshold: 0.42 # fear score
+
+  movement:
+    enabled: true
+    mcov_weights_path: "weights/movement_mcov_lr.joblib"
+    mcov_window_frames: 4 # Paper 2: 4-frame ROI covariance
+    mcov_feature_mode: "F2" # F1 (4x4), F2 (8x8: [y,x,U,V,Ux,Uy,Vx,Vy]), F3 (14x14)
+    mcov_grid_rows: 3
+    mcov_grid_cols: 4
+    mcov_anomaly_threshold: 0.45
+    violence_kinematics:
+      enabled: true
+      wrist_strike_speed_norm: 1.25
+      approach_closing_speed_norm: 0.70
+      proximity_dist_ratio: 0.95
+      fall_aspect_ratio: 1.30
+      min_violence_score: 0.48
+    following:
+      enabled: true
+      window_seconds: 8.0
+      min_duration_seconds: 3.5
+      min_distance_body_heights: 0.65
+      max_distance_body_heights: 5.8
+      max_heading_diff_deg: 45.0
+      min_path_alignment: 0.65
+      isolation_bystander_threshold: 4
+
+fusion:
+  weights:
+    weapon: 0.45
+    movement: 0.35
+    expression: 0.20
+  thresholds:
+    medium: 0.32
+    high: 0.58
+    critical: 0.78

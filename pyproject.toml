@@ -1,0 +1,38 @@
+[project]
+name = "akriti-surveillance"
+version = "1.0.0"
+description = "Modular Indian-context CCTV threat detection: occlusion-aware weapon detection, facial aggression (NLPCA-SVM), and body movement / violence / following analysis (MCOV-LR + pose kinematics)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26,<2.3",
+    "scipy>=1.12",
+    "scikit-learn>=1.5",
+    "PyWavelets>=1.6",
+    "opencv-python>=4.10",
+    "Pillow>=10.3",
+    "PyYAML>=6.0",
+    "pydantic>=2.7",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "websockets>=13.0",
+    "ultralytics>=8.3",
+    "lap>=0.5.12",
+    "torch>=2.5",
+    "torchvision>=0.20",
+    "huggingface-hub>=0.25",
+    "datasets>=3.0",
+    "joblib>=1.4",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

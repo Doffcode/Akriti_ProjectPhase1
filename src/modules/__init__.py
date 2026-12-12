@@ -1,0 +1,1 @@
+"""Independent, integrable detection modules."""
