@@ -26,31 +26,35 @@ def build_notebook(out_path: Path) -> None:
     cells = [
         md(
             """
-# An Intelligent Threat Detection Framework for Smart Surveillance — End-to-End Demonstration (Indian Context)
+# An Intelligent Threat Detection Framework for Smart Surveillance — End-to-End Demonstration
+
+**Candidate:** Akriti Jaiswal (Roll No. **205225004**) · **Department of Computer Applications, NIT Tiruchirappalli**
 
 **Works locally AND on Google Colab (one-click `Runtime -> Run all`):**
-- **Local:** Automatically uses `src/`, `weights/`, and `demo_assets/` in this folder — **zero uploads needed**.
-- **Google Colab:** Automatically installs `ultralytics`, `PyWavelets`, and `lap`, and loads [akriti_colab_bundle.zip](akriti_colab_bundle.zip) (from `/content/`, Google Drive `MyDrive/Akriti_ProjectPhase1`, or a single one-click file upload prompt).
+- **Local:** Automatically uses `src/`, `weights/`, `demo_assets/`, `samples/`, and `outputs/` in the repository — **zero uploads needed**.
+- **Google Colab:** Automatically installs `ultralytics`, `PyWavelets`, and `lap`, and loads `akriti_colab_bundle.zip` (from `/content/`, Google Drive `MyDrive/Akriti_ProjectPhase1`, or a one-click upload prompt).
 
-To test on your own CCTV video, optionally change `CUSTOM_VIDEO_PATH` in **Cell 1**.
+To test on your own CCTV video, set `CUSTOM_VIDEO_PATH` in **Cell 1**.
 
-### What This Notebook Demonstrates Step-by-Step
-1. **Real-Data Audit (Zero Synthetic Data):** Dataset composition across all 3 modules (`16,165` weapon images, `5,427` real facial expression images, `300` real CCTV clips).
-2. **Module 1 — Indian-Context Weapon Detector (`YOLOv8s` + Pose Fusion):**
-   - Training/validation loss & mAP curves over 50 V100 epochs
-   - Clean held-out evaluation (`2,544` images): Confusion Matrix, Per-Class Bar Chart, Precision-Recall & F1-Confidence Curves
-   - Live inference on real `gun`, `knife`, and `blunt_object` samples (`WEAPON_PRESENT`, `WEAPON_PARTIALLY_OCCLUDED`, `WEAPON_IN_USE`) + concealed-carry gait asymmetry check
+### Pipeline & Improvements Covered
+1. **Strict Zero-Synthetic-Data Real Corpus:** Retrained end-to-end on Tesla V100 GPUs using exclusively real photographs and real CCTV video (`mosaic=0.0`, `mixup=0.0`, `copy_paste=0.0`).
+2. **Module 1 — Indian-Context Weapon Detector (`YOLOv8m` + Pose Fusion):**
+   - Training/validation convergence curves over 60 V100 epochs
+   - Clean held-out Zenodo evaluation (`2,544` images): Per-Class Bar Chart, Confusion Matrix, Precision-Recall & F1-Confidence Curves
+   - Live inference on real `gun`, `knife`, and `blunt_object` (*lathi*/rod) samples + kinematic `WEAPON_IN_USE` & concealed-carry gait asymmetry verification
 3. **Module 2 — Facial Expression & Aggression Detector (Paper 1: Reddy et al., 2019):**
    - Live Haar Wavelet (`LA`) + Gabor Filter Bank (`4×5`) visualization on a real face
-   - Held-out evaluation (`1,629` faces from `CK+` & `RAF-DB`): 6×6 Confusion Matrix, Per-Class P/R/F1, Multi-Class ROC/AUC Curves
-   - Live `Paper1EmotionPipeline` predictions & Aggression / Distress scoring
+   - Held-out evaluation (`CK+` + `RAF-DB`, `1,629` faces): 6×6 Confusion Matrix, Per-Class P/R/F1, Multi-Class ROC/AUC Curves
+   - Live `Paper1EmotionPipeline` predictions & calibrated Aggression / Distress scoring
 4. **Module 3 — Body Movement, Violence & Following Detector (Paper 2: Kumaran & Reddy, 2021 + Kinematics):**
    - Live `MOG2` GMM foreground + Weighted Lucas–Kanade Optical Flow + $8\\times 8$ `MCOV F2` Covariance Heatmap (Normal vs. Fight CCTV)
-   - Held-out evaluation (`300` real CCTV clips): ROC Curve (`AUC = 0.7716`), PR Curve, Confusion Matrix, and Threshold Sensitivity Sweep
-   - Live clip-by-clip `MCOV` anomaly curve comparison
-5. **Module 4 — Integrated Threat Fusion & End-to-End CCTV Run:**
-   - Runs `SurveillancePipeline` (`YOLOv8-Pose + ByteTrack + Weapon + Expression + Movement + ThreatFusionEngine`) live on a real CCTV video
-   - Synchronized Multi-Modal Threat Timeline & Annotated Keyframe Gallery + Incident Table
+   - Held-out `SCFD` evaluation (`300` real CCTV clips): ROC Curve, PR Curve, Confusion Matrix, and Threshold Sweep (`threshold = 0.45`)
+   - Live frame-by-frame `MCOV` anomaly curve comparison
+5. **Module 4 — Integrated Threat Fusion with BoT-SORT Re-ID & Low-False-Negative Calibration:**
+   - Runs `SurveillancePipeline` (`YOLOv8n-Pose` + **BoT-SORT Re-ID** + Weapon + Expression + Movement + `ThreatFusionEngine`) on real Abnormal & Normal CCTV clips (`medium=0.32`, `high=0.58`, `critical=0.78`)
+   - Demonstrates synchronized Multi-Modal Threat Timeline, Annotated Keyframes, and Standalone Module Toggling
+6. **Combined 300-Clip Benchmark & Paper Baseline Comparison:**
+   - Full `outputs/combined_benchmark.json` confusion matrix, Peak vs. Top-5 ROC curve, and per-module trigger rates targeting zero false negatives
 """
         ),
         code(
@@ -68,7 +72,6 @@ from IPython.display import display
 
 IN_COLAB = ("google.colab" in sys.modules) or bool(os.environ.get("COLAB_RELEASE_TAG"))
 
-# Auto-install missing packages on Google Colab or fresh Python runtimes
 if IN_COLAB:
     needed = [("ultralytics", "ultralytics"), ("pywt", "PyWavelets"), ("lap", "lap")]
     missing = [pkg for mod, pkg in needed if importlib.util.find_spec(mod) is None]
@@ -91,7 +94,6 @@ def _find_or_unpack_project() -> Path:
         if _has_project_files(c):
             return c
 
-    # Check if akriti_colab_bundle.zip is already present in /content or cwd or Drive
     zip_candidates = [
         Path.cwd() / "akriti_colab_bundle.zip",
         Path("/content/akriti_colab_bundle.zip"),
@@ -101,7 +103,7 @@ def _find_or_unpack_project() -> Path:
 
     if bundle_zip is None and IN_COLAB:
         from google.colab import files  # type: ignore
-        print("Upload akriti_colab_bundle.zip (~30 MB) once to run everything on Colab:")
+        print("Upload akriti_colab_bundle.zip once to run everything on Colab:")
         uploaded = files.upload()
         for fname in uploaded:
             if fname.endswith(".zip"):
@@ -132,11 +134,11 @@ import pandas as pd
 import seaborn as sns
 import torch
 
-# Optional: set a local path to any CCTV .mp4/.avi (e.g. "/content/my_cctv.mp4" on Colab)
+# Optional: set a local path to any custom CCTV .mp4/.avi
 CUSTOM_VIDEO_PATH = None
 
 from src.core.config import load_config, resolve_device
-from src.core.schemas import FrameContext, ThreatLevel, WeaponState
+from src.core.schemas import BBox, FrameContext, Keypoints, TrackedPerson, ThreatLevel, WeaponState
 from src.core.video import VideoSource
 from src.fusion import SurveillancePipeline
 from src.modules.expression import ExpressionDetectorModule, Paper1EmotionPipeline
@@ -144,6 +146,7 @@ from src.modules.expression.features import build_gabor_bank, extract_haar_la_fe
 from src.modules.movement import MovementDetectorModule
 from src.modules.movement.mcov import Paper2MCOVPipeline, compute_weighted_lucas_kanade, extract_roi_feature_samples
 from src.modules.weapon import WeaponDetectorModule
+from src.modules.weapon.concealed import ConcealedWeaponCueAnalyzer
 
 sns.set_theme(style="whitegrid", palette="deep")
 plt.rcParams["figure.dpi"] = 110
@@ -152,23 +155,29 @@ cfg = load_config(ROOT / "configs" / "default.yaml")
 device = resolve_device("auto")
 ASSETS = ROOT / "demo_assets"
 
-print(f"Runtime      : {'Google Colab' if IN_COLAB else 'Local / Jupyter'}")
-print(f"Project Root : {ROOT}")
-print(f"Compute Dev  : {device}" + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
-print(f"Weapon Wts   : {(ROOT / 'weights/weapon_indian_yolov8.pt').exists()}")
-print(f"Expression   : {(ROOT / 'weights/expression_nlpca_svm.joblib').exists()}")
-print(f"Movement     : {(ROOT / 'weights/movement_mcov_lr.joblib').exists()}")
-print(f"Demo Assets  : {ASSETS.exists()}")
+fusion_th = cfg["fusion"]["thresholds"]
+w_cfg = cfg["modules"]["weapon"]
+m_cfg = cfg["modules"]["movement"]
+e_cfg = cfg["modules"]["expression"]
+
+print(f"Runtime       : {'Google Colab' if IN_COLAB else 'Local / Jupyter'}")
+print(f"Project Root  : {ROOT}")
+print(f"Compute Dev   : {device}" + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
+print(f"Tracker       : {cfg['core']['tracker_config']} (person_conf={cfg['core']['person_conf']})")
+print(f"Weapon Wts    : {(ROOT / 'weights/weapon_indian_yolov8.pt').exists()} (conf={w_cfg['conf_threshold']}, roi={w_cfg['partial_occlusion_conf']})")
+print(f"Expression    : {(ROOT / 'weights/expression_nlpca_svm.joblib').exists()} (agg_thresh={e_cfg['aggression_threshold']})")
+print(f"Movement      : {(ROOT / 'weights/movement_mcov_lr.joblib').exists()} (mcov_thresh={m_cfg['mcov_anomaly_threshold']})")
+print(f"Fusion Thresh : MEDIUM={fusion_th['medium']}, HIGH={fusion_th['high']}, CRITICAL={fusion_th['critical']}")
 """
         ),
         md(
             """
 ## Section 1 — Real-World Dataset Overview (Zero Synthetic Data)
 
-Every model was trained and evaluated strictly on **real-world images and real CCTV footage** (no synthetic/CGI generation and `mosaic=0.0, mixup=0.0, copy_paste=0.0`):
-- **Module 1 (Weapons):** Merged `16,165` real images (`10,306` train / `5,859` val) across `gun`, `knife`, and `blunt_object` (stick/bat/rod proxy) from Zenodo *Dangerous Items*, Roboflow CCTV weapons, and Hugging Face `Subh775/WeaponDetection_Grouped`, evaluated cleanly on the `2,544`-image Zenodo held-out split.
+Every model was trained and benchmarked strictly on **real-world photographs and real CCTV video** with synthetic compositing augmentations disabled (`mosaic=0.0, mixup=0.0, copy_paste=0.0`):
+- **Module 1 (Weapons):** Real `gun`, `knife`, and `blunt_object` (*lathi*, wooden stick, iron rod, bat) imagery across clean training/validation splits and the `2,544`-image Zenodo held-out split.
 - **Module 2 (Expressions — Paper 1):** `5,427` real human faces (`CK+` `927` + `RAF-DB` `4,500`) across 6 basic expressions (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`).
-- **Module 3 (Movement — Paper 2):** `300` real CCTV clips (`150` normal + `150` fight/abnormal from SCFD).
+- **Module 3 & 4 (Movement & Combined Evaluation):** `300` real CCTV clips (`150` normal + `150` fight/abnormal from SCFD/SCVD).
 """
         ),
         code(
@@ -184,12 +193,14 @@ fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
 w_classes = ["gun", "knife", "blunt_object"]
 tr_boxes = [weapon_eval["dataset_counts"]["train_boxes"][c] for c in w_classes]
 va_boxes = [weapon_eval["dataset_counts"]["val_boxes_zenodo"][c] for c in w_classes]
+tr_img_n = weapon_eval["dataset_counts"].get("train_images", 0)
+va_img_n = weapon_eval["dataset_counts"].get("clean_zenodo_val", weapon_eval.get("images", 2544))
 x = np.arange(len(w_classes))
-axes[0].bar(x - 0.18, tr_boxes, 0.35, label="Train Boxes (10,306 imgs)", color="#2563eb")
-axes[0].bar(x + 0.18, va_boxes, 0.35, label="Clean Zenodo Val (2,544 imgs)", color="#f59e0b")
+axes[0].bar(x - 0.18, tr_boxes, 0.35, label=f"Train Boxes ({tr_img_n:,} imgs)", color="#2563eb")
+axes[0].bar(x + 0.18, va_boxes, 0.35, label=f"Held-Out Zenodo ({va_img_n:,} imgs)", color="#f59e0b")
 axes[0].set_xticks(x)
 axes[0].set_xticklabels(w_classes)
-axes[0].set_title("Module 1: Real Weapon Dataset Boxes")
+axes[0].set_title("Module 1: Real Weapon Dataset Instances")
 axes[0].set_ylabel("Annotated Instances")
 axes[0].legend(fontsize=8)
 
@@ -197,7 +208,7 @@ axes[0].legend(fontsize=8)
 emos = expr_eval["emotions"]
 e_counts = [expr_eval["dataset_counts"][e] for e in emos]
 axes[1].bar(emos, e_counts, color=["#dc2626", "#9333ea", "#ea580c", "#16a34a", "#3b82f6", "#06b6d4"])
-axes[1].set_title("Module 2: Real Faces (CK+ & RAF-DB, N=5,427)")
+axes[1].set_title(f"Module 2: Real Faces (CK+ & RAF-DB, N={sum(e_counts):,})")
 axes[1].set_ylabel("Real Face Images")
 axes[1].tick_params(axis="x", rotation=25)
 
@@ -205,7 +216,7 @@ axes[1].tick_params(axis="x", rotation=25)
 m_labels = ["Normal CCTV", "Abnormal / Fight CCTV"]
 m_counts = [move_eval["clip_counts"]["normal"], move_eval["clip_counts"]["abnormal"]]
 axes[2].bar(m_labels, m_counts, color=["#22c55e", "#ef4444"])
-axes[2].set_title("Module 3: Real CCTV Clips (SCFD, N=300)")
+axes[2].set_title(f"Module 3: Real CCTV Clips (SCFD, N={sum(m_counts)})")
 axes[2].set_ylabel("Video Clips")
 for i, v in enumerate(m_counts):
     axes[2].text(i, v + 3, str(v), ha="center", fontweight="bold")
@@ -216,39 +227,37 @@ plt.show()
         ),
         md(
             """
-## Section 2 — Module 1: Indian-Context Weapon Detector (`YOLOv8s` + Pose Fusion)
+## Section 2 — Module 1: Indian-Context Weapon Detector (`YOLOv8m` + Pose Fusion)
 
-### Metric Guide for Weapon Detection
-- **Box / Class / DFL Loss:** Training and validation localization (`box`), classification (`cls`), and Distribution Focal Loss (`dfl`) — downward convergence shows stable learning without overfitting.
-- **Precision ($TP / (TP + FP)$):** Share of weapon alerts that are true weapons (high precision prevents false alarms on phones/umbrellas).
-- **Recall ($TP / (TP + FN)$):** Share of real weapons caught (critical in security so threats aren't missed).
-- **mAP@50 vs. mAP@50-95:** Mean Average Precision at IoU $\\ge 0.50$ (detection hit rate) vs. averaged across IoU $0.50\\text{--}0.95$ (tightness of box fit).
+### Metric & Operational State Guide
+- **Precision vs. Recall:** Precision measures how often a weapon alert is genuine; Recall measures how many real weapons are caught (minimizing false negatives).
+- **mAP@50 vs. mAP@50-95:** Mean Average Precision at $\\text{IoU} \\ge 0.50$ versus averaged across $0.50\\text{--}0.95$.
+- **Five Operational States:** Distinguishes overt `WEAPON_PRESENT`, zoomed `WEAPON_PARTIALLY_OCCLUDED`, kinematic `WEAPON_IN_USE` (`wrist_vel >= 0.45 bh/s` or `arm_elev >= 48 deg`), track-persisted `TEMPORARILY_OCCLUDED` (18-frame memory), and post-sighting or gait-asymmetry `SUSPECTED_CONCEALED_WEAPON`.
 """
         ),
         code(
             """
-# === CELL 3: Graph 2 — 50-Epoch V100 Training & Validation Curves ===
+# === CELL 3: Graph 2 — V100 Weapon Training & Validation Curves ===
 df_w = pd.read_csv(ASSETS / "weapon_results.csv")
 df_w.columns = [c.strip() for c in df_w.columns]
+n_ep = int(df_w["epoch"].max())
 
 fig, axes = plt.subplots(1, 2, figsize=(15, 4.8))
 
-# Losses
 axes[0].plot(df_w["epoch"], df_w["train/box_loss"], label="Train Box Loss", lw=2)
 axes[0].plot(df_w["epoch"], df_w["val/box_loss"], label="Val Box Loss", lw=2, ls="--")
 axes[0].plot(df_w["epoch"], df_w["train/cls_loss"], label="Train Cls Loss", lw=2)
 axes[0].plot(df_w["epoch"], df_w["val/cls_loss"], label="Val Cls Loss", lw=2, ls="--")
-axes[0].set_title("YOLOv8s Loss Convergence (50 Epochs on V100)")
+axes[0].set_title(f"YOLOv8m Loss Convergence ({n_ep} Epochs on Tesla V100)")
 axes[0].set_xlabel("Epoch")
 axes[0].set_ylabel("Loss")
 axes[0].legend()
 
-# Precision, Recall, mAP
 axes[1].plot(df_w["epoch"], df_w["metrics/precision(B)"], label="Precision", lw=2)
 axes[1].plot(df_w["epoch"], df_w["metrics/recall(B)"], label="Recall", lw=2)
 axes[1].plot(df_w["epoch"], df_w["metrics/mAP50(B)"], label="mAP@50", lw=2.5)
 axes[1].plot(df_w["epoch"], df_w["metrics/mAP50-95(B)"], label="mAP@50-95", lw=2)
-axes[1].set_title("Validation Metrics Progression Across Epochs")
+axes[1].set_title(f"Validation Metrics Progression (Peak mAP@50={df_w['metrics/mAP50(B)'].max():.3f})")
 axes[1].set_xlabel("Epoch")
 axes[1].set_ylabel("Score (0 - 1)")
 axes[1].set_ylim(0, 1.0)
@@ -263,7 +272,6 @@ plt.show()
 # === CELL 4: Graph 3 — Clean Held-Out Weapon Metrics (2,544 Real Zenodo Images) ===
 fig, axes = plt.subplots(2, 2, figsize=(15, 10))
 
-# 3A: Per-class bar chart
 classes = ["gun", "knife", "blunt_object"]
 metrics_df = pd.DataFrame(weapon_eval["per_class"]).T.loc[classes, ["precision", "recall", "map50", "map50_95"]]
 metrics_df.plot(kind="bar", ax=axes[0, 0], rot=0, colormap="viridis")
@@ -274,11 +282,10 @@ axes[0, 0].set_ylim(0, 1.05)
 axes[0, 0].set_ylabel("Score")
 axes[0, 0].legend(["Precision", "Recall", "mAP@50", "mAP@50-95"], loc="lower right")
 
-# 3B: Confusion Matrix (Normalized by True Class)
 cm = np.array(weapon_eval["confusion_matrix"], dtype=float)
 cm_labels = ["gun", "knife", "blunt_object", "background"]
 if cm.size:
-    row_sums = cm.sum(axis=0, keepdims=True)  # Ultralytics CM has cols=true, rows=pred
+    row_sums = cm.sum(axis=0, keepdims=True)
     cm_norm = np.divide(cm, np.maximum(row_sums, 1.0))
     sns.heatmap(
         cm_norm,
@@ -293,7 +300,6 @@ if cm.size:
     axes[0, 1].set_xlabel("Ground Truth")
     axes[0, 1].set_ylabel("Predicted")
 
-# 3C & 3D: Precision-Recall and F1-Confidence Curves
 curves = weapon_eval.get("curves", {})
 if curves:
     px = np.array(curves["x"])
@@ -304,14 +310,16 @@ if curves:
     for idx, nm in enumerate(classes):
         axes[1, 0].plot(r_mat[idx], p_mat[idx], lw=2, color=colors[idx], label=f"{nm} (AP@50={weapon_eval['per_class'][nm]['map50']:.3f})")
         axes[1, 1].plot(px, f1_mat[idx], lw=2, color=colors[idx], label=f"{nm} (max F1={f1_mat[idx].max():.2f})")
-    axes[1, 0].set_title("Precision-Recall Curve (Trade-off Across Thresholds)")
+    axes[1, 0].set_title("Precision-Recall Curve")
     axes[1, 0].set_xlabel("Recall")
     axes[1, 0].set_ylabel("Precision")
     axes[1, 0].set_xlim(0, 1)
     axes[1, 0].set_ylim(0, 1.05)
     axes[1, 0].legend()
 
-    axes[1, 1].set_title("F1-Confidence Curve (Optimal Operating Threshold)")
+    axes[1, 1].set_title("F1-Confidence Curve (Active Thresholds Marked)")
+    axes[1, 1].axvline(w_cfg["conf_threshold"], color="#111827", ls="--", label=f"Full-frame ({w_cfg['conf_threshold']})")
+    axes[1, 1].axvline(w_cfg["partial_occlusion_conf"], color="#f59e0b", ls=":", label=f"ROI zoom ({w_cfg['partial_occlusion_conf']})")
     axes[1, 1].set_xlabel("Confidence Threshold")
     axes[1, 1].set_ylabel("F1 Score")
     axes[1, 1].set_xlim(0, 1)
@@ -324,7 +332,7 @@ plt.show()
         ),
         code(
             """
-# === CELL 5: Graph 4 — Live Weapon Inference on Real Held-Out Samples ===
+# === CELL 5: Graph 4 — Live YOLOv8m Inference & Concealed-Carry Gait Verification ===
 weapon_mod = WeaponDetectorModule(cfg)
 sample_imgs = sorted((ASSETS / "weapon_samples").glob("*.jpg"))[:6]
 
@@ -339,27 +347,58 @@ for ax, img_path in zip(axes.flat, sample_imgs):
         if d.bbox is not None:
             x1, y1, x2, y2 = d.bbox.as_int_tuple()
             cv2.rectangle(vis, (x1, y1), (x2, y2), (0, 0, 255), 3)
-            cv2.putText(vis, f"{d.label} ({d.conf:.2f})", (x1, max(22, y1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+            cv2.putText(vis, f"{d.state.value}:{d.label} ({d.conf:.2f})", (x1, max(22, y1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (0, 0, 255), 2)
     ax.imshow(cv2.cvtColor(vis, cv2.COLOR_BGR2RGB))
     pred_txt = ", ".join(f"{d.label}:{d.conf:.2f}" for d in dets) if dets else "None"
     ax.set_title(f"True: {img_path.stem.rsplit('_', 1)[0]} | Pred: {pred_txt}", fontsize=9.5)
     ax.axis("off")
 
-plt.suptitle("Live YOLOv8s Inference on Real Held-Out Weapon Images", fontsize=13, fontweight="bold")
+plt.suptitle("Live Retrained YOLOv8m Inference on Real Held-Out Weapon Samples", fontsize=13, fontweight="bold")
 plt.tight_layout()
 plt.show()
+
+# Biomechanical Concealed-Carry Check (Pinned-Hip Asymmetric Walker vs Normal Walker)
+import math as _m
+asym_chk = ConcealedWeaponCueAnalyzer(
+    history_window=30,
+    gait_asymmetry_ratio=w_cfg["concealed_flag"]["gait_asymmetry_ratio"],
+    min_walking_hip_disp=w_cfg["concealed_flag"]["min_walking_hip_displacement"],
+    waist_reach_frames=w_cfg["concealed_flag"]["waist_reach_frames"],
+)
+norm_chk = ConcealedWeaponCueAnalyzer(
+    history_window=30,
+    gait_asymmetry_ratio=w_cfg["concealed_flag"]["gait_asymmetry_ratio"],
+    min_walking_hip_disp=w_cfg["concealed_flag"]["min_walking_hip_displacement"],
+    waist_reach_frames=w_cfg["concealed_flag"]["waist_reach_frames"],
+)
+asym_hit, sym_hit = None, None
+for t in range(25):
+    cx = 100.0 + t * 4.0
+    a1 = np.zeros((17, 3), dtype=np.float32)
+    a1[11], a1[12] = [cx - 10, 200.0, 0.9], [cx + 10, 200.0, 0.9]
+    a1[9], a1[10] = [cx - 18 + 30.0 * _m.sin(t * 0.6), 200.0, 0.9], [cx + 10, 201.0, 0.9]
+    f1, c1, cues1 = asym_chk.update_and_check(TrackedPerson(track_id=1, bbox=BBox(cx - 30, 100, cx + 30, 300), conf=0.9, keypoints=Keypoints(a1)))
+    if f1 and asym_hit is None:
+        asym_hit = (t, c1, cues1)
+
+    a2 = np.zeros((17, 3), dtype=np.float32)
+    a2[11], a2[12] = [cx - 10, 200.0, 0.9], [cx + 10, 200.0, 0.9]
+    a2[9], a2[10] = [cx - 18 + 25.0 * _m.sin(t * 0.6), 195.0, 0.9], [cx + 18 - 25.0 * _m.sin(t * 0.6), 195.0, 0.9]
+    f2, c2, cues2 = norm_chk.update_and_check(TrackedPerson(track_id=2, bbox=BBox(cx - 30, 100, cx + 30, 300), conf=0.9, keypoints=Keypoints(a2)))
+    if f2 and sym_hit is None:
+        sym_hit = (t, c2, cues2)
+
+print(f"Concealed-Carry Gait Check -> Pinned-hip walker flagged: {asym_hit} | Symmetric normal walker flagged: {sym_hit}")
 """
         ),
         md(
             """
 ## Section 3 — Module 2: Facial Expression & Aggression Detector (Paper 1: Reddy et al., 2019)
 
-### Pipeline & Metrics Explained
-1. **Haar Wavelet (`LA` sub-band):** Extracts global facial structure under varying illumination.
-2. **Gabor Filter Bank (`4 scales × 5 orientations = 20 kernels`):** Captures local muscle deformations around eyes, eyebrows, and mouth.
-3. **NLPCA (5-layer bottleneck autoencoder) + Weighted Fusion + RBF-SVM:** Reduces dimensionality nonlinearly and classifies 6 expressions.
-4. **Surveillance Mapping:** Combines `anger` + `disgust` into **Aggression Score** and `fear` into **Victim Distress Score**.
-5. **ROC-AUC per class:** Measures how cleanly the SVM separates each emotion from all others across all probability thresholds (`1.0` = ideal separation).
+1. **Haar Wavelet (`LA` sub-band, 256 dims):** Extracts illumination-resilient global facial structure.
+2. **Gabor Filter Bank (`4 scales × 5 orientations = 20 kernels`, 1,280 dims):** Captures localized facial muscle deformations.
+3. **Dual 5-Layer NLPCA + Weighted Fusion + Balanced RBF-SVM:** Compresses features nonlinearly and classifies 6 expressions (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`).
+4. **Quality Gate & Risk Mapping:** Requires `min_size >= 22 px` and `Laplacian >= 15.0`, smoothing over `6` frames (`aggression >= 0.42`, `distress >= 0.42`).
 """
         ),
         code(
@@ -389,7 +428,6 @@ ax2.imshow(haar_la, cmap="magma")
 ax2.set_title("Haar LA (16x16)", fontsize=8)
 ax2.axis("off")
 
-# 4 scales x 5 orientations Gabor responses
 for s in range(4):
     for o in range(5):
         rk, ik = kernels[s * 5 + o]
@@ -409,20 +447,18 @@ plt.show()
         ),
         code(
             """
-# === CELL 7: Graph 6 — Paper 1 Held-Out Evaluation (1,629 Real Faces: CK+ & RAF-DB) ===
+# === CELL 7: Graph 6 — Paper 1 Held-Out Evaluation (CK+ & RAF-DB Test Split) ===
 emos = expr_eval["emotions"]
 cm_e = np.array(expr_eval["confusion_matrix"], dtype=float)
 cm_e_norm = cm_e / np.maximum(cm_e.sum(axis=1, keepdims=True), 1.0)
 
 fig, axes = plt.subplots(1, 3, figsize=(17, 5.2))
 
-# 6A: Confusion Matrix
 sns.heatmap(cm_e_norm, annot=True, fmt=".2f", cmap="YlOrRd", xticklabels=emos, yticklabels=emos, ax=axes[0])
 axes[0].set_title(f"Normalized Confusion Matrix (Acc={expr_eval['accuracy']*100:.2f}%)")
 axes[0].set_xlabel("Predicted Emotion")
 axes[0].set_ylabel("True Emotion")
 
-# 6B: Per-class Precision / Recall / F1
 rep_rows = {
     e: {
         "Precision": expr_eval["classification_report"][e]["precision"],
@@ -436,7 +472,6 @@ axes[1].set_title("Per-Emotion Precision, Recall & F1-Score")
 axes[1].set_ylim(0, 1.05)
 axes[1].legend(loc="lower right", fontsize=8)
 
-# 6C: Multi-class ROC Curves
 for e in emos:
     rd = expr_eval["roc_per_class"][e]
     axes[2].plot(rd["fpr"], rd["tpr"], lw=2, label=f"{e} (AUC={rd['auc']:.2f})")
@@ -476,7 +511,7 @@ for idx, fp in enumerate(face_samples):
     if idx > 0:
         axes[1, idx].set_yticklabels([])
 
-fig.suptitle("Live Paper 1 NLPCA-SVM Predictions & Aggression/Distress Scores on Real Faces", fontsize=12, fontweight="bold")
+fig.suptitle("Live Retrained Paper 1 NLPCA-SVM Predictions & Aggression/Distress Scores", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.show()
 """
@@ -485,11 +520,10 @@ plt.show()
             """
 ## Section 4 — Module 3: Body Movement, Violence & Following (Paper 2: Kumaran & Reddy, 2021)
 
-### Pipeline & Metrics Explained
-1. **GMM (`MOG2`) Foreground Extraction:** Separates moving people/crowds from static CCTV background.
-2. **Weighted Lucas–Kanade Optical Flow:** Computes $(U, V)$ pixel velocities across consecutive frames.
-3. **Multi-ROI Covariance Descriptor (`MCOV F2`, $8\\times 8$):** Encodes $[y, x, U, V, U_x, U_y, V_x, V_y]$ spatial-temporal correlations into a 36-element upper-triangular covariance vector, scored by **L1-SGD Logistic Regression**.
-4. **ROC-AUC & Threshold Sweep:** Evaluates separation between normal and violent/abnormal motion across all probability cutoffs (`ROC-AUC = 0.7716`).
+1. **GMM (`MOG2`) Foreground Extraction:** Segments active motion regions from static background.
+2. **Weighted Lucas–Kanade Optical Flow:** Estimates velocity fields $(U, V)$ over consecutive frames.
+3. **Multi-ROI Covariance Descriptor (`MCOV F2`, $8\\times 8$ $\\to$ 36 dims):** Global + `3×4` spatial grid scored via L1-regularized `SGDClassifier` (`mcov_anomaly_threshold` loaded dynamically from config).
+4. **Pose Violence & Following Kinematics:** Strikes, falls (`AR >= 1.30`), grapples, and sustained pairwise trailing across BoT-SORT tracks.
 """
         ),
         code(
@@ -546,10 +580,10 @@ plt.show()
         ),
         code(
             """
-# === CELL 10: Graph 9 — Paper 2 Held-Out Evaluation (300 Real CCTV Clips) ===
+# === CELL 10: Graph 9 — Paper 2 Held-Out Evaluation (SCFD Real CCTV Windows) ===
+mcov_thresh = float(m_cfg["mcov_anomaly_threshold"])
 fig, axes = plt.subplots(2, 2, figsize=(14, 9.5))
 
-# 9A: ROC Curve
 rc = move_eval["roc_curve"]
 axes[0, 0].plot(rc["fpr"], rc["tpr"], lw=2.5, color="#2563eb", label=f"MCOV-F2 + SGD-LR (AUC={move_eval['roc_auc']:.4f})")
 axes[0, 0].plot([0, 1], [0, 1], "k--", lw=1)
@@ -558,7 +592,6 @@ axes[0, 0].set_xlabel("False Positive Rate")
 axes[0, 0].set_ylabel("True Positive Rate")
 axes[0, 0].legend(loc="lower right")
 
-# 9B: Precision-Recall Curve
 pc = move_eval["pr_curve"]
 axes[0, 1].plot(pc["recall"], pc["precision"], lw=2.5, color="#16a34a")
 axes[0, 1].set_title("Precision-Recall Curve (Abnormal Class)")
@@ -567,19 +600,17 @@ axes[0, 1].set_ylabel("Precision")
 axes[0, 1].set_xlim(0, 1)
 axes[0, 1].set_ylim(0, 1.05)
 
-# 9C: Confusion Matrix
 cm_m = np.array(move_eval["confusion_matrix"], dtype=float)
 cm_m_norm = cm_m / np.maximum(cm_m.sum(axis=1, keepdims=True), 1.0)
 sns.heatmap(cm_m_norm, annot=True, fmt=".2f", cmap="Purples", xticklabels=["Normal", "Abnormal"], yticklabels=["Normal", "Abnormal"], ax=axes[1, 0])
-axes[1, 0].set_title(f"Confusion Matrix (Acc={move_eval['accuracy']*100:.2f}% @ 0.5)")
+axes[1, 0].set_title(f"Confusion Matrix (Acc={move_eval['accuracy']*100:.2f}% @ 0.50)")
 axes[1, 0].set_xlabel("Predicted")
 axes[1, 0].set_ylabel("True")
 
-# 9D: Threshold Sweep
 tsw = move_eval["threshold_sweep"]
 axes[1, 1].plot(tsw["thresholds"], tsw["accuracy"], "o-", lw=2, label="Accuracy")
 axes[1, 1].plot(tsw["thresholds"], tsw["f1"], "s-", lw=2, label="F1-Score")
-axes[1, 1].axvline(0.62, color="#ef4444", ls="--", label="Config Alert Threshold (0.62)")
+axes[1, 1].axvline(mcov_thresh, color="#ef4444", ls="--", label=f"Low-FN Alert Threshold ({mcov_thresh:.2f})")
 axes[1, 1].set_title("Decision Threshold Sensitivity Curve")
 axes[1, 1].set_xlabel("MCOV Probability Threshold")
 axes[1, 1].set_ylabel("Score")
@@ -610,7 +641,7 @@ t_abn, s_abn = score_clip_mcov(sorted((ASSETS / "movement_samples").glob("abn_*.
 plt.figure(figsize=(12, 4.2))
 plt.plot(t_norm, s_norm, lw=2.2, color="#22c55e", label=f"Normal Clip (mean={np.mean(s_norm):.2f})")
 plt.plot(t_abn, s_abn, lw=2.2, color="#ef4444", label=f"Fight/Abnormal Clip (mean={np.mean(s_abn):.2f})")
-plt.axhline(cfg["modules"]["movement"]["mcov_anomaly_threshold"], color="#f59e0b", ls="--", label="MCOV Alert Threshold (0.62)")
+plt.axhline(mcov_thresh, color="#f59e0b", ls="--", label=f"MCOV Alert Threshold ({mcov_thresh:.2f})")
 plt.title("Live Frame-by-Frame Paper 2 MCOV Anomaly Score: Normal vs. Violent CCTV Clip")
 plt.xlabel("Video Time (seconds)")
 plt.ylabel("MCOV Abnormal Probability")
@@ -622,87 +653,105 @@ plt.show()
         ),
         md(
             """
-## Section 5 — Module 4: Full Integrated Surveillance Run & Threat Fusion Dashboard
+## Section 5 — Module 4: Full Integrated Surveillance Run (`BoT-SORT Re-ID` + Low-FN Fusion)
 
-Now we run the **entire integrated pipeline** (`PersonTrackerPose` + `WeaponDetectorModule` + `ExpressionDetectorModule` + `MovementDetectorModule` + `ThreatFusionEngine`) on a real CCTV video (or your `CUSTOM_VIDEO_PATH` if set in Cell 1) and plot:
-- **Graph 11:** Synchronized multi-modal threat timeline (`threat_score`, `MCOV` score, `Pose Violence` peak, `Weapon` hits, `Following` hits, and `CRITICAL` / `HIGH` / `MEDIUM` zones).
-- **Graph 12:** Key annotated CCTV frames showing bounding boxes, persistent ByteTrack IDs, 17-point skeletons, weapon state labels, and HUD overlay + Incident table.
+Here we execute the full `SurveillancePipeline` (`YOLOv8n-Pose` + **BoT-SORT Re-ID** + Weapon + Expression + Movement + `ThreatFusionEngine`) on real CCTV footage (`real_abnormal_cctv.mp4` vs `real_normal_cctv.mp4` or `CUSTOM_VIDEO_PATH`) and verify standalone module isolation:
+- **Graph 11:** Synchronized Multi-Modal Threat Timeline using calibrated thresholds (`MEDIUM=0.32`, `HIGH=0.58`, `CRITICAL=0.78`).
+- **Graph 12:** Annotated Keyframes showing BoT-SORT IDs, 17-point skeletons, weapon states, and Threat HUD, plus Normal vs. Abnormal clip comparison and single-module toggle verification.
 """
         ),
         code(
             """
-# === CELL 12: Live End-to-End Pipeline Execution on Real CCTV Video ===
-target_video = Path(CUSTOM_VIDEO_PATH) if CUSTOM_VIDEO_PATH else sorted((ASSETS / "movement_samples").glob("abn_*.mp4"))[0]
-print(f"Running full integrated pipeline on: {target_video}")
+# === CELL 12: Live End-to-End Pipeline Execution on Real Abnormal & Normal CCTV Clips ===
+abn_default = ROOT / "samples" / "real_abnormal_cctv.mp4"
+if not abn_default.exists():
+    abn_default = sorted((ASSETS / "movement_samples").glob("abn_*.mp4"))[0]
+target_video = Path(CUSTOM_VIDEO_PATH) if CUSTOM_VIDEO_PATH else abn_default
 
+norm_video = ROOT / "samples" / "real_normal_cctv.mp4"
+if not norm_video.exists():
+    norm_video = sorted((ASSETS / "movement_samples").glob("norm_*.mp4"))[0]
+
+print(f"Running full integrated pipeline (BoT-SORT Re-ID) on Abnormal: {target_video}")
 os.chdir(ROOT)
 pipeline = SurveillancePipeline(cfg)
-pipeline.reset()
+
+def _run_clip(clip: Path, save_mp4: Path | None = None):
+    pipeline.reset()
+    writer = None
+    rows, kf, incs = [], [], []
+    with VideoSource(str(clip), target_fps=15.0, max_width=1280) as vs:
+        for fidx, ts, frame in vs.frames():
+            res, ann = pipeline.process_frame(frame, fidx, ts, fps=vs.effective_fps)
+            if save_mp4 is not None:
+                if writer is None:
+                    h, w = ann.shape[:2]
+                    save_mp4.parent.mkdir(parents=True, exist_ok=True)
+                    writer = cv2.VideoWriter(str(save_mp4), cv2.VideoWriter_fourcc(*"mp4v"), max(1.0, vs.effective_fps), (w, h))
+                writer.write(ann)
+            rows.append(
+                {
+                    "frame": fidx,
+                    "time_s": ts,
+                    "threat_score": res.threat_score,
+                    "threat_level": res.threat_level.value,
+                    "mcov_score": res.movement.mcov_global_score,
+                    "pose_violence": max(res.movement.person_violence_scores.values(), default=0.0),
+                    "aggression": max((e.aggression_score for e in res.expressions if e.quality_ok), default=0.0),
+                    "weapons_n": len(res.weapons),
+                    "following_n": len(res.movement.following_events),
+                    "persons_n": res.persons_count,
+                    "reasons": " | ".join(res.active_reasons),
+                }
+            )
+            if res.incident is not None:
+                incs.append(res.incident.to_dict())
+                kf.append((fidx, ts, res.threat_level.value, res.threat_score, ann.copy()))
+            elif fidx in (4, 12, 20, 26) and len(kf) < 6:
+                kf.append((fidx, ts, res.threat_level.value, res.threat_score, ann.copy()))
+    if writer is not None:
+        writer.release()
+    return pd.DataFrame(rows), kf, incs
 
 out_mp4 = ROOT / "outputs" / "notebook_demo_annotated.mp4"
-out_mp4.parent.mkdir(parents=True, exist_ok=True)
-writer = None
+df_tl, keyframes, incidents = _run_clip(target_video, save_mp4=out_mp4)
+df_norm_tl, _, norm_incs = _run_clip(norm_video, save_mp4=None)
 
-timeline_rows = []
-keyframes = []
-incidents = []
+print(f"Abnormal Clip : {len(df_tl)} frames | Peak Threat={df_tl['threat_score'].max():.3f} | Incidents={len(incidents)}")
+print(f"Normal Clip   : {len(df_norm_tl)} frames | Peak Threat={df_norm_tl['threat_score'].max():.3f} | Incidents={len(norm_incs)}")
 
-with VideoSource(str(target_video), target_fps=15.0, max_width=1280) as vs:
-    for fidx, ts, frame in vs.frames():
-        res, ann = pipeline.process_frame(frame, fidx, ts, fps=vs.effective_fps)
-        if writer is None:
-            h, w = ann.shape[:2]
-            writer = cv2.VideoWriter(str(out_mp4), cv2.VideoWriter_fourcc(*"mp4v"), max(1.0, vs.effective_fps), (w, h))
-        writer.write(ann)
-
-        max_pose_v = max(res.movement.person_violence_scores.values(), default=0.0)
-        max_agg = max((e.aggression_score for e in res.expressions if e.quality_ok), default=0.0)
-        timeline_rows.append(
-            {
-                "frame": fidx,
-                "time_s": ts,
-                "threat_score": res.threat_score,
-                "threat_level": res.threat_level.value,
-                "mcov_score": res.movement.mcov_global_score,
-                "pose_violence": max_pose_v,
-                "aggression": max_agg,
-                "weapons_n": len(res.weapons),
-                "following_n": len(res.movement.following_events),
-                "persons_n": res.persons_count,
-                "reasons": " | ".join(res.active_reasons),
-            }
-        )
-        if res.incident is not None:
-            incidents.append(res.incident.to_dict())
-            keyframes.append((fidx, ts, res.threat_level.value, res.threat_score, ann.copy()))
-        elif fidx in (5, 15, 25, 35) and len(keyframes) < 6:
-            keyframes.append((fidx, ts, res.threat_level.value, res.threat_score, ann.copy()))
-
-if writer is not None:
-    writer.release()
-
-df_tl = pd.DataFrame(timeline_rows)
-print(f"Processed {len(df_tl)} frames | Peak Threat: {df_tl['threat_score'].max():.3f} | Incidents Logged: {len(incidents)}")
-print(f"Saved annotated video to: {out_mp4}")
+# Demonstrate Standalone Module Toggle (Movement-only mode)
+pipeline.set_module_enabled("weapon", False)
+pipeline.set_module_enabled("expression", False)
+pipeline.set_module_enabled("movement", True)
+df_mod_only, _, _ = _run_clip(target_video)
+pipeline.set_module_enabled("weapon", True)
+pipeline.set_module_enabled("expression", True)
+print(f"Standalone Movement-Only Toggle -> Peak={df_mod_only['threat_score'].max():.3f} | Weapon hits={int(df_mod_only['weapons_n'].sum())}")
 """
         ),
         code(
             """
 # === CELL 13: Graph 11 — Synchronized Multi-Modal Threat Fusion Timeline ===
-fig, ax = plt.subplots(figsize=(14, 4.8))
-ax.axhspan(0.82, 1.05, color="#ef4444", alpha=0.10, label="CRITICAL Zone (>=0.82)")
-ax.axhspan(0.65, 0.82, color="#f97316", alpha=0.10, label="HIGH Zone (>=0.65)")
-ax.axhspan(0.40, 0.65, color="#f59e0b", alpha=0.10, label="MEDIUM Zone (>=0.40)")
+t_med = float(fusion_th["medium"])
+t_high = float(fusion_th["high"])
+t_crit = float(fusion_th["critical"])
 
-ax.plot(df_tl["time_s"], df_tl["threat_score"], lw=2.8, color="#dc2626", label="Fused Threat Score")
-ax.plot(df_tl["time_s"], df_tl["mcov_score"], lw=1.8, color="#2563eb", ls="--", label="Paper 2 MCOV Score")
-ax.plot(df_tl["time_s"], df_tl["pose_violence"], lw=1.8, color="#7c3aed", ls=":", label="Pose Violence Score")
+fig, ax = plt.subplots(figsize=(14, 4.8))
+ax.axhspan(t_crit, 1.05, color="#ef4444", alpha=0.10, label=f"CRITICAL Zone (>={t_crit:.2f})")
+ax.axhspan(t_high, t_crit, color="#f97316", alpha=0.10, label=f"HIGH Zone (>={t_high:.2f})")
+ax.axhspan(t_med, t_high, color="#f59e0b", alpha=0.10, label=f"MEDIUM Zone (>={t_med:.2f})")
+
+ax.plot(df_tl["time_s"], df_tl["threat_score"], lw=2.8, color="#dc2626", label="Abnormal Clip Fused Threat")
+ax.plot(df_norm_tl["time_s"], df_norm_tl["threat_score"], lw=2.0, color="#16a34a", alpha=0.85, label="Normal Clip Fused Threat")
+ax.plot(df_tl["time_s"], df_tl["mcov_score"], lw=1.6, color="#2563eb", ls="--", label="Paper 2 MCOV Score")
+ax.plot(df_tl["time_s"], df_tl["pose_violence"], lw=1.6, color="#7c3aed", ls=":", label="Pose Violence Score")
 
 w_hits = df_tl[df_tl["weapons_n"] > 0]
 if not w_hits.empty:
     ax.scatter(w_hits["time_s"], w_hits["threat_score"], color="#991b1b", s=65, zorder=5, label="Weapon Detection Frame")
 
-ax.set_title("End-to-End Multi-Modal Threat Fusion Timeline (Real CCTV Video)")
+ax.set_title("End-to-End Multi-Modal Threat Fusion Timeline (BoT-SORT Re-ID + Low-FN Thresholds)")
 ax.set_xlabel("Time (seconds)")
 ax.set_ylabel("Risk Score (0 - 1)")
 ax.set_ylim(0, 1.05)
@@ -726,14 +775,94 @@ if show_kf:
         ax.axis("off")
     for ax in axes_arr[len(show_kf):]:
         ax.axis("off")
-    plt.suptitle("Annotated Surveillance Keyframes (Tracking + Pose + Weapon + Threat HUD)", fontsize=12.5, fontweight="bold")
+    plt.suptitle("Annotated Surveillance Keyframes (BoT-SORT + Pose + Weapon + Threat HUD)", fontsize=12.5, fontweight="bold")
     plt.tight_layout()
     plt.show()
 
 if incidents:
     display(pd.DataFrame(incidents)[["event_id", "timestamp_sec", "frame_idx", "threat_level", "score", "track_ids", "categories", "reasons"]])
 else:
-    display(df_tl[df_tl["threat_score"] >= 0.40].head(10))
+    display(df_tl[df_tl["threat_score"] >= t_med].head(10))
+"""
+        ),
+        md(
+            """
+## Section 6 — Combined 300-Clip End-to-End Benchmark & Paper Baseline Comparison
+
+Aggregates end-to-end `SurveillancePipeline` performance across **300 real SCVD CCTV clips** (`150` normal, `150` threat) from `outputs/combined_benchmark.json` using **BoT-SORT Re-ID** and the low-false-negative threshold (`0.32`), plus a side-by-side comparison against Paper 1 [@Reddy et al., 2019] and Paper 2 [@Kumaran & Reddy, 2021].
+"""
+        ),
+        code(
+            """
+# === CELL 15: Graph 13 — Combined 300-Clip Benchmark & Baseline Comparison ===
+from sklearn.metrics import roc_auc_score, roc_curve
+
+comb_path = ROOT / "outputs" / "combined_benchmark.json"
+if not comb_path.exists():
+    comb_path = ASSETS / "combined_benchmark.json"
+
+comb = json.loads(comb_path.read_text())
+csum = comb["summary"]
+cclips = comb["clips"]
+
+fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
+
+# 13A: Confusion Matrix
+cm_c = np.array(csum["confusion_matrix"], dtype=float)
+sns.heatmap(
+    cm_c,
+    annot=True,
+    fmt=".0f",
+    cmap="Blues",
+    xticklabels=["Pred Normal", "Pred Threat"],
+    yticklabels=["True Normal", "True Threat"],
+    ax=axes[0],
+)
+axes[0].set_title(
+    f"300-Clip Confusion Matrix (@{csum['threshold']:.2f})\\n"
+    f"Threat Recall={csum['recall_threat']*100:.2f}% | FN={int(cm_c[1,0])}"
+)
+
+# 13B: Peak vs Top-5 Persistent Frame ROC
+yt = np.array([c["label"] for c in cclips], dtype=np.int64)
+ys_peak = np.array([c["peak_score"] for c in cclips], dtype=np.float64)
+ys_top5 = np.array([c.get("top5_mean_score", c["peak_score"]) for c in cclips], dtype=np.float64)
+fpr_p, tpr_p, _ = roc_curve(yt, ys_peak)
+fpr_5, tpr_5, _ = roc_curve(yt, ys_top5)
+axes[1].plot(fpr_p, tpr_p, lw=2, label=f"Peak Frame (AUC={csum['roc_auc']:.4f})")
+axes[1].plot(fpr_5, tpr_5, lw=2.3, label=f"Top-5 Mean (AUC={roc_auc_score(yt, ys_top5):.4f})")
+axes[1].plot([0, 1], [0, 1], "k--", alpha=0.4)
+axes[1].scatter([csum["eer"]], [csum["rd_at_eer"]], color="red", zorder=5, label=f"EER={csum['eer']*100:.2f}% | RD={csum['rd_at_eer']*100:.1f}%")
+axes[1].set_title("Combined Pipeline ROC Curve")
+axes[1].set_xlabel("False Positive Rate")
+axes[1].set_ylabel("True Positive Rate")
+axes[1].legend(loc="lower right", fontsize=8)
+
+# 13C: Per-Module Clip Trigger Rates
+tn_r = csum["trigger_rates_normal"]
+tt_r = csum["trigger_rates_threat"]
+rkeys = ["weapon_any_rate", "mcov_high_rate", "pose_violence_rate", "expression_agg_rate", "following_rate"]
+rlabels = ["Weapon", "MCOV", "Pose Viol.", "Expr Agg.", "Following"]
+rx = np.arange(len(rkeys))
+axes[2].bar(rx - 0.18, [tn_r[k] * 100 for k in rkeys], 0.35, label="Normal Clips", color="#60a5fa")
+axes[2].bar(rx + 0.18, [tt_r[k] * 100 for k in rkeys], 0.35, label="Threat Clips", color="#ef4444")
+axes[2].set_xticks(rx)
+axes[2].set_xticklabels(rlabels, rotation=20, ha="right")
+axes[2].set_ylabel("Clips Triggered (%)")
+axes[2].set_ylim(0, 112)
+axes[2].set_title("Module Trigger Breakdown (Normal vs. Threat)")
+axes[2].legend(fontsize=8)
+
+plt.tight_layout()
+plt.show()
+
+summary_df = pd.DataFrame([
+    {"Module / Benchmark": "Module 1: Weapon (YOLOv8m, Zenodo 2,544 imgs)", "Primary Metric": f"mAP@50 = {weapon_eval['overall']['map50']*100:.2f}%", "Secondary Metric": f"P={weapon_eval['overall']['precision']*100:.2f}% / R={weapon_eval['overall']['recall']*100:.2f}%"},
+    {"Module / Benchmark": "Module 2: Expression (NLPCA-SVM, CK+ + RAF-DB 1,629)", "Primary Metric": f"Accuracy = {expr_eval['accuracy']*100:.2f}%", "Secondary Metric": f"Weighted F1 = {expr_eval['classification_report']['weighted avg']['f1-score']*100:.2f}% (vs Paper 1 CK+: 98.0%)"},
+    {"Module / Benchmark": "Module 3: Movement (MCOV-F2 LR, SCFD 2,491 windows)", "Primary Metric": f"ROC-AUC = {move_eval['roc_auc']*100:.2f}%", "Secondary Metric": f"Acc = {move_eval['accuracy']*100:.2f}% (vs Paper 2 UCSD AUC: 67.8%)"},
+    {"Module / Benchmark": f"Module 4: Combined Fusion (300 SCVD Clips @ {csum['threshold']:.2f})", "Primary Metric": f"Threat Recall = {csum['recall_threat']*100:.2f}% (FN={int(cm_c[1,0])})", "Secondary Metric": f"F1={csum['f1_threat']*100:.2f}% | FAR={csum['false_alarm_rate']*100:.2f}% | RD@EER={csum['rd_at_eer']*100:.2f}%"},
+])
+display(summary_df)
 """
         ),
     ]

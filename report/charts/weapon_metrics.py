@@ -31,7 +31,7 @@ ax1.plot(epochs, prec_tr, label="Precision", linewidth=1.3, alpha=0.85)
 ax1.plot(epochs, rec_tr, label="Recall", linewidth=1.3, alpha=0.85)
 ax1.set_xlabel("Training Epoch")
 ax1.set_ylabel("Score")
-ax1.set_title("YOLOv8s Training Progression (50 Epochs)")
+ax1.set_title(f"YOLOv8m Training Progression ({len(epochs)} Epochs)")
 ax1.set_ylim(0, 1.0)
 ax1.legend(loc="lower right", fontsize=8)
 

@@ -2,22 +2,22 @@
   "summary": {
     "total_clips": 300,
     "threshold": 0.32,
-    "accuracy": 0.5067,
-    "precision_threat": 0.5034,
+    "accuracy": 0.5033,
+    "precision_threat": 0.5017,
     "recall_threat": 1.0,
-    "f1_threat": 0.6696,
-    "false_alarm_rate": 0.9867,
-    "roc_auc": 0.6003,
-    "eer": 0.4033,
-    "rd_at_eer": 0.9667,
+    "f1_threat": 0.6682,
+    "false_alarm_rate": 0.9933,
+    "roc_auc": 0.5962,
+    "eer": 0.4067,
+    "rd_at_eer": 0.9733,
     "confusion_matrix_labels": [
       "normal",
       "threat"
     ],
     "confusion_matrix": [
       [
-        2,
-        148
+        1,
+        149
       ],
       [
         0,
@@ -27,36 +27,36 @@
     "classification_report": {
       "normal": {
         "precision": 1.0,
-        "recall": 0.013333333333333334,
-        "f1-score": 0.02631578947368421,
+        "recall": 0.006666666666666667,
+        "f1-score": 0.013245033112582781,
         "support": 150.0
       },
       "threat": {
-        "precision": 0.5033557046979866,
+        "precision": 0.5016722408026756,
         "recall": 1.0,
-        "f1-score": 0.6696428571428571,
+        "f1-score": 0.6681514476614699,
         "support": 150.0
       },
-      "accuracy": 0.5066666666666667,
+      "accuracy": 0.5033333333333333,
       "macro avg": {
-        "precision": 0.7516778523489933,
-        "recall": 0.5066666666666667,
-        "f1-score": 0.34797932330827064,
+        "precision": 0.7508361204013378,
+        "recall": 0.5033333333333333,
+        "f1-score": 0.34069824038702634,
         "support": 300.0
       },
       "weighted avg": {
-        "precision": 0.7516778523489933,
-        "recall": 0.5066666666666667,
-        "f1-score": 0.34797932330827064,
+        "precision": 0.7508361204013378,
+        "recall": 0.5033333333333333,
+        "f1-score": 0.34069824038702634,
         "support": 300.0
       }
     },
     "trigger_rates_normal": {
-      "weapon_any_rate": 0.8267,
+      "weapon_any_rate": 0.84,
       "mcov_high_rate": 0.52,
       "pose_violence_rate": 0.4733,
       "following_rate": 0.0,
-      "expression_agg_rate": 0.0467,
+      "expression_agg_rate": 0.0733,
       "expression_distress_rate": 0.0
     },
     "trigger_rates_threat": {
@@ -64,7 +64,7 @@
       "mcov_high_rate": 0.9267,
       "pose_violence_rate": 0.86,
       "following_rate": 0.0,
-      "expression_agg_rate": 0.0933,
+      "expression_agg_rate": 0.1867,
       "expression_distress_rate": 0.0
     }
   },
@@ -77,14 +77,14 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8208,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 7,
       "following_frames": 0,
@@ -103,8 +103,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9919,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -130,11 +128,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.983,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -153,8 +152,6 @@
       "peak_level": "HIGH",
       "mcov_peak": 0.421,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -175,14 +172,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5832,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 21,
@@ -190,6 +184,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -202,7 +197,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9683,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
@@ -218,7 +212,10 @@
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_in_use",
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -229,8 +226,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6388,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
@@ -243,6 +238,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -268,6 +264,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -281,11 +278,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3334,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -310,9 +304,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6109,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -335,10 +329,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9436,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -350,7 +342,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -362,8 +355,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5329,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -405,7 +396,6 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -449,9 +439,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8937,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -468,12 +455,12 @@
       "clip": "norm_0032.mp4",
       "frames": 24,
       "peak_score": 0.94,
-      "top5_mean_score": 0.866,
+      "top5_mean_score": 0.8316,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2787,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -493,11 +480,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8138,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -506,7 +492,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -514,20 +501,21 @@
       "clip": "norm_0036.mp4",
       "frames": 32,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9208,
+      "top5_mean_score": 0.9088,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5558,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 13,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 6,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -539,11 +527,10 @@
       "clip": "norm_0038.mp4",
       "frames": 32,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9278,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9557,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -565,8 +552,7 @@
       "mcov_peak": 0.9981,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -577,8 +563,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 0
     },
@@ -590,17 +575,19 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7157,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 15,
       "following_frames": 0,
-      "aggression_frames": 2,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -616,8 +603,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5077,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -643,9 +630,7 @@
         "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
+        "TEMPORARILY_OCCLUDED:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -658,7 +643,8 @@
       "distress_frames": 0,
       "categories": [
         "weapon_in_use",
-        "weapon_partial"
+        "weapon_partial",
+        "weapon_present"
       ],
       "label": 0
     },
@@ -670,14 +656,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7812,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 27,
       "following_frames": 0,
@@ -716,15 +698,11 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 21,
       "following_frames": 0,
@@ -732,8 +710,7 @@
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
-        "weapon_partial",
-        "weapon_present"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -745,13 +722,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9919,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -760,6 +735,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -772,20 +748,13 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7838,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 24,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 5,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -801,7 +770,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9857,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -825,16 +793,14 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5135,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 19,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 7,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -845,19 +811,22 @@
       "clip": "norm_0062.mp4",
       "frames": 40,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8832,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3184,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 10,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -868,7 +837,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2996,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -885,19 +853,22 @@
       "clip": "norm_0066.mp4",
       "frames": 40,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8504,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3224,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 1,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -910,7 +881,6 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -929,11 +899,10 @@
       "clip": "norm_0070.mp4",
       "frames": 40,
       "peak_score": 0.94,
-      "top5_mean_score": 0.932,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.182,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
@@ -947,23 +916,28 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "violence_strike"
+        "facial_aggression",
+        "weapon_partial"
       ],
       "label": 0
     },
     {
       "clip": "norm_0072.mp4",
       "frames": 42,
-      "peak_score": 0.0,
-      "top5_mean_score": 0.0,
-      "peak_level": "NONE",
+      "peak_score": 0.681,
+      "top5_mean_score": 0.1362,
+      "peak_level": "HIGH",
       "mcov_peak": 0.0975,
-      "weapons_seen": [],
+      "weapons_seen": [
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
+      ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -974,14 +948,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9499,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 15,
@@ -1034,7 +1003,9 @@
       "top5_mean_score": 0.7958,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.0516,
-      "weapons_seen": [],
+      "weapons_seen": [
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
+      ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
@@ -1052,7 +1023,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9979,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun"
+        "WEAPON_IN_USE:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -1101,12 +1072,10 @@
       "clip": "norm_0088.mp4",
       "frames": 36,
       "peak_score": 0.828,
-      "top5_mean_score": 0.7376,
+      "top5_mean_score": 0.736,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2226,
-      "weapons_seen": [
-        "WEAPON_PARTIALLY_OCCLUDED:gun"
-      ],
+      "weapons_seen": [],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
@@ -1125,6 +1094,7 @@
       "mcov_peak": 0.1593,
       "weapons_seen": [
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -1132,7 +1102,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -1146,7 +1116,6 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -1156,7 +1125,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "crowd_or_motion_anomaly"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -1168,13 +1137,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6498,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1183,6 +1151,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -1195,40 +1164,35 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2848,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial",
-        "weapon_present"
+        "weapon_partial"
       ],
       "label": 0
     },
     {
       "clip": "norm_0098.mp4",
       "frames": 30,
-      "peak_score": 0.94,
-      "top5_mean_score": 0.8952,
+      "peak_score": 0.828,
+      "top5_mean_score": 0.7692,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5481,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "crowd_or_motion_anomaly",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -1240,21 +1204,18 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9614,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 2,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 4,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
-        "weapon_in_use"
+        "crowd_or_motion_anomaly"
       ],
       "label": 0
     },
@@ -1268,9 +1229,9 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1279,7 +1240,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -1293,7 +1255,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -1317,14 +1279,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7089,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1333,7 +1293,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -1345,8 +1306,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9569,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1370,8 +1331,6 @@
       "mcov_peak": 0.4882,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1382,20 +1341,20 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "crowd_or_motion_anomaly"
       ],
       "label": 0
     },
     {
       "clip": "norm_0112.mp4",
       "frames": 30,
-      "peak_score": 0.94,
-      "top5_mean_score": 0.745,
+      "peak_score": 0.828,
+      "top5_mean_score": 0.7226,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4505,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -1436,7 +1395,7 @@
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 20,
@@ -1459,7 +1418,6 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1468,6 +1426,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -1480,7 +1439,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7999,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -1500,12 +1458,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4116,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 9,
@@ -1525,8 +1481,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9817,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
@@ -1552,7 +1506,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3995,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1576,10 +1529,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.1402,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -1600,8 +1551,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6578,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1642,15 +1592,16 @@
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 1,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -1659,16 +1610,14 @@
       "clip": "norm_0136.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9176,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6396,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -1688,8 +1637,6 @@
       "mcov_peak": 0.5297,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1700,6 +1647,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -1712,10 +1660,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.1459,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1737,10 +1685,10 @@
       "mcov_peak": 0.8021,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:blunt_object"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 14,
       "following_frames": 0,
@@ -1754,11 +1702,14 @@
     {
       "clip": "norm_0144.mp4",
       "frames": 30,
-      "peak_score": 0.803,
-      "top5_mean_score": 0.4806,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.5664,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4222,
-      "weapons_seen": [],
+      "weapons_seen": [
+        "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
+      ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
@@ -1772,20 +1723,22 @@
       "clip": "norm_0146.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.904,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.1994,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 14,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 5,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -1799,6 +1752,7 @@
       "mcov_peak": 0.5183,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1822,14 +1776,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9978,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 10,
       "following_frames": 0,
@@ -1856,7 +1808,6 @@
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1865,7 +1816,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -1879,11 +1829,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.864,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -1906,10 +1855,9 @@
       "mcov_peak": 0.6854,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 28,
@@ -1929,12 +1877,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7261,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 45,
@@ -1956,8 +1901,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7243,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -1980,8 +1924,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7657,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 6,
@@ -2004,9 +1949,11 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
+        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2015,6 +1962,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -2027,7 +1975,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7451,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
@@ -2052,9 +1999,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9911,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -2079,20 +2025,19 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.975,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 14,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_in_use",
@@ -2110,22 +2055,22 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 21,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 8,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
-        "weapon_partial"
+        "weapon_partial",
+        "weapon_present"
       ],
       "label": 1
     },
@@ -2137,22 +2082,20 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9999,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 7,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -2165,9 +2108,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8519,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 16,
@@ -2193,7 +2138,6 @@
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
         "WEAPON_PRESENT:gun"
@@ -2217,6 +2161,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2237,16 +2182,20 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9999,
       "weapons_seen": [
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -2261,6 +2210,7 @@
       "mcov_peak": 0.8641,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -2284,7 +2234,6 @@
       "mcov_peak": 0.8802,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -2353,11 +2302,10 @@
       "clip": "abn_0042.mp4",
       "frames": 42,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8238,
+      "top5_mean_score": 0.8952,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6336,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2378,9 +2326,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8875,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 6,
@@ -2402,17 +2351,14 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.976,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
         "WEAPON_PRESENT:gun",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 11,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_partial",
@@ -2428,9 +2374,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4233,
       "weapons_seen": [
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 6,
       "following_frames": 0,
@@ -2450,8 +2397,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9325,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -2463,6 +2410,8 @@
       "aggression_frames": 2,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -2471,12 +2420,12 @@
       "clip": "abn_0052.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9238,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
         "WEAPON_PRESENT:knife"
       ],
@@ -2497,21 +2446,20 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9997,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 18,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_partial"
+      ],
       "label": 1
     },
     {
@@ -2523,8 +2471,9 @@
       "mcov_peak": 0.9918,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:blunt_object",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun"
@@ -2534,7 +2483,7 @@
       "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "violence_strike"
       ],
       "label": 1
     },
@@ -2546,10 +2495,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9998,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
@@ -2557,8 +2504,7 @@
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 3,
       "following_frames": 0,
@@ -2577,14 +2523,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9839,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:blunt_object",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 16,
@@ -2604,14 +2547,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.802,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2620,6 +2559,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -2629,7 +2569,7 @@
       "clip": "abn_0064.mp4",
       "frames": 25,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9318,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
@@ -2648,14 +2588,13 @@
     {
       "clip": "abn_0066.mp4",
       "frames": 25,
-      "peak_score": 0.92,
-      "top5_mean_score": 0.9196,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.928,
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -2679,13 +2618,12 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 36,
       "following_frames": 0,
-      "aggression_frames": 2,
+      "aggression_frames": 3,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -2701,13 +2639,17 @@
       "mcov_peak": 0.8941,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:blunt_object"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 6,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 5,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -2724,9 +2666,7 @@
       "mcov_peak": 0.7808,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 37,
@@ -2734,6 +2674,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -2746,10 +2687,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:blunt_object",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
@@ -2770,11 +2711,13 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9551,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2797,9 +2740,10 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2821,10 +2765,9 @@
       "mcov_peak": 0.9991,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -2848,8 +2791,9 @@
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:blunt_object",
+        "WEAPON_PRESENT:gun",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 16,
@@ -2870,10 +2814,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2465,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -2896,9 +2836,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9991,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -2923,6 +2861,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -2934,7 +2873,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "violence_strike",
         "weapon_partial"
       ],
       "label": 1
@@ -2948,8 +2886,6 @@
       "mcov_peak": 0.9004,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -2971,15 +2907,15 @@
       "mcov_peak": 0.9996,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 15,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_in_use",
@@ -3009,7 +2945,6 @@
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -3022,11 +2957,13 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9999,
       "weapons_seen": [
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 2,
       "following_frames": 0,
@@ -3045,10 +2982,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9996,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -3068,9 +3003,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9864,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -3095,19 +3028,17 @@
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 17,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "violence_strike",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -3122,8 +3053,9 @@
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3152,7 +3084,7 @@
       ],
       "violence_frames": 8,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 2,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -3167,21 +3099,18 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8645,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 21,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 6,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -3194,9 +3123,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9696,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3219,9 +3147,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9794,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
@@ -3232,7 +3158,7 @@
       ],
       "violence_frames": 25,
       "following_frames": 0,
-      "aggression_frames": 5,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -3248,7 +3174,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9099,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
@@ -3262,6 +3187,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -3274,11 +3200,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9673,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -3301,9 +3224,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.847,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -3325,7 +3245,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8913,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
@@ -3335,7 +3254,7 @@
       ],
       "violence_frames": 21,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 5,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -3350,9 +3269,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9548,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3374,11 +3294,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6139,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3399,12 +3317,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7006,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3426,6 +3344,7 @@
       "mcov_peak": 0.9949,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -3436,8 +3355,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -3445,14 +3363,16 @@
       "clip": "abn_0130.mp4",
       "frames": 29,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9228,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9993,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -3472,9 +3392,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9907,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -3496,12 +3413,13 @@
       "clip": "abn_0134.mp4",
       "frames": 20,
       "peak_score": 0.94,
-      "top5_mean_score": 0.94,
+      "top5_mean_score": 0.916,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5013,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -3523,12 +3441,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2725,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3550,9 +3464,9 @@
       "mcov_peak": 0.7497,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3561,7 +3475,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -3587,8 +3500,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -3602,10 +3514,9 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 9,
@@ -3613,8 +3524,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "facial_aggression",
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -3635,14 +3546,15 @@
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 17,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 1
     },
@@ -3654,12 +3566,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9552,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -3668,8 +3578,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 1
     },
@@ -3681,7 +3591,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9991,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -3704,9 +3613,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7317,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
+        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
         "WEAPON_PRESENT:knife"
@@ -3726,7 +3638,7 @@
       "clip": "norm_0003.mp4",
       "frames": 25,
       "peak_score": 0.94,
-      "top5_mean_score": 0.7684,
+      "top5_mean_score": 0.7746,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5098,
       "weapons_seen": [
@@ -3767,12 +3679,10 @@
       "clip": "norm_0007.mp4",
       "frames": 34,
       "peak_score": 0.88,
-      "top5_mean_score": 0.8336,
+      "top5_mean_score": 0.8126,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4129,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 2,
@@ -3795,18 +3705,16 @@
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
-        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 2,
       "following_frames": 0,
-      "aggression_frames": 8,
+      "aggression_frames": 17,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 0
     },
@@ -3819,8 +3727,9 @@
       "mcov_peak": 0.4131,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -3832,7 +3741,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -3845,22 +3753,19 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7712,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 1,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial",
-        "weapon_present"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -3873,7 +3778,6 @@
       "mcov_peak": 0.8785,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -3897,7 +3801,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2692,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 10,
@@ -3934,10 +3841,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9537,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "WEAPON_IN_USE:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 17,
@@ -3957,7 +3863,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8961,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -3968,7 +3873,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -3980,6 +3886,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5662,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
@@ -4007,10 +3914,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6512,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4020,6 +3927,7 @@
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4032,9 +3940,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8599,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 7,
@@ -4055,9 +3961,7 @@
       "mcov_peak": 0.9599,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -4065,6 +3969,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -4077,7 +3982,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3604,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -4106,7 +4010,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -4119,10 +4022,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9839,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -4133,7 +4036,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -4146,13 +4050,17 @@
       "mcov_peak": 0.8703,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:knife"
+        "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
-      "aggression_frames": 4,
+      "aggression_frames": 11,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "facial_aggression",
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -4185,6 +4093,7 @@
         "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -4197,7 +4106,6 @@
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4234,11 +4142,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9701,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -4264,8 +4170,8 @@
       "mcov_peak": 0.6921,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 18,
@@ -4282,12 +4188,11 @@
       "clip": "norm_0051.mp4",
       "frames": 27,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8952,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3086,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -4297,7 +4202,9 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "facial_aggression",
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -4305,23 +4212,22 @@
       "clip": "norm_0053.mp4",
       "frames": 25,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9212,
+      "top5_mean_score": 0.9094,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9715,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 13,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "violence_strike"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -4352,7 +4258,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4361,6 +4267,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4374,12 +4281,8 @@
       "mcov_peak": 0.6915,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 6,
@@ -4400,7 +4303,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.692,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4489,13 +4391,14 @@
     {
       "clip": "norm_0071.mp4",
       "frames": 40,
-      "peak_score": 0.88,
-      "top5_mean_score": 0.8592,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3284,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4504,20 +4407,21 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "violence_strike"
+        "weapon_partial"
       ],
       "label": 0
     },
     {
       "clip": "norm_0073.mp4",
       "frames": 40,
-      "peak_score": 0.818,
-      "top5_mean_score": 0.805,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.16,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4584,12 +4488,12 @@
     {
       "clip": "norm_0081.mp4",
       "frames": 38,
-      "peak_score": 0.824,
-      "top5_mean_score": 0.8188,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.8442,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8408,
       "weapons_seen": [
-        "WEAPON_PARTIALLY_OCCLUDED:gun"
+        "WEAPON_IN_USE:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -4674,11 +4578,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.802,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 7,
@@ -4698,10 +4598,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7067,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -4710,9 +4611,10 @@
       ],
       "violence_frames": 20,
       "following_frames": 0,
-      "aggression_frames": 1,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4721,11 +4623,10 @@
       "clip": "norm_0095.mp4",
       "frames": 25,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8728,
+      "top5_mean_score": 0.8952,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6535,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4746,20 +4647,18 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.754,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial"
+        "weapon_partial",
+        "weapon_present"
       ],
       "label": 0
     },
@@ -4772,10 +4671,8 @@
       "mcov_peak": 0.6025,
       "weapons_seen": [
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4796,12 +4693,14 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9235,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4810,6 +4709,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4822,9 +4722,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.994,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -4835,6 +4733,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4847,13 +4746,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6296,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4862,7 +4759,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4875,6 +4771,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.3873,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -4898,15 +4797,16 @@
       "mcov_peak": 0.9509,
       "weapons_seen": [
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 3,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 0
@@ -4920,11 +4820,9 @@
       "mcov_peak": 0.9126,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -4945,8 +4843,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2209,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -4956,7 +4855,7 @@
       ],
       "violence_frames": 5,
       "following_frames": 0,
-      "aggression_frames": 14,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -4974,11 +4873,10 @@
       "mcov_peak": 1.0,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -4993,26 +4891,21 @@
       "clip": "norm_0117.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9176,
+      "top5_mean_score": 0.8952,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4152,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 0,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial",
-        "weapon_present"
+        "weapon_partial"
       ],
       "label": 0
     },
@@ -5041,10 +4934,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9412,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -5053,7 +4946,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 0
@@ -5071,12 +4963,11 @@
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 14,
       "following_frames": 0,
-      "aggression_frames": 7,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -5093,20 +4984,24 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5265,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 21,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial"
+        "facial_aggression",
+        "weapon_in_use",
+        "weapon_partial",
+        "weapon_present"
       ],
       "label": 0
     },
@@ -5140,10 +5035,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5594,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -5162,14 +5056,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5087,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 4,
       "distress_frames": 0,
       "categories": [
         "crowd_or_motion_anomaly"
@@ -5180,13 +5072,17 @@
       "clip": "norm_0133.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8496,
+      "top5_mean_score": 0.8952,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8207,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -5222,12 +5118,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8892,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 16,
@@ -5249,16 +5142,14 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 1,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [
-        "weapon_partial"
-      ],
+      "categories": [],
       "label": 0
     },
     {
@@ -5271,8 +5162,10 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -5293,11 +5186,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7399,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -5305,7 +5195,9 @@
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "weapon_partial"
+      ],
       "label": 0
     },
     {
@@ -5316,12 +5208,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8936,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -5341,13 +5232,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.2057,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -5369,7 +5255,6 @@
       "mcov_peak": 0.5585,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -5393,7 +5278,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -5402,9 +5287,10 @@
       ],
       "violence_frames": 8,
       "following_frames": 0,
-      "aggression_frames": 2,
+      "aggression_frames": 7,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial",
         "weapon_present"
@@ -5428,16 +5314,15 @@
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 38,
       "following_frames": 0,
       "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -5451,13 +5336,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8376,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 14,
@@ -5466,6 +5350,7 @@
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -5478,15 +5363,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9685,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 23,
       "following_frames": 0,
-      "aggression_frames": 3,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -5505,12 +5387,11 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 36,
       "following_frames": 0,
-      "aggression_frames": 3,
+      "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
         "weapon_in_use",
@@ -5527,7 +5408,6 @@
       "mcov_peak": 0.7656,
       "weapons_seen": [
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 2,
@@ -5547,9 +5427,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.4845,
       "weapons_seen": [
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 4,
       "following_frames": 0,
@@ -5568,18 +5449,17 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.858,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 12,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -5606,7 +5486,7 @@
       ],
       "violence_frames": 17,
       "following_frames": 0,
-      "aggression_frames": 1,
+      "aggression_frames": 2,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -5624,6 +5504,7 @@
       "mcov_peak": 1.0,
       "weapons_seen": [
         "TEMPORARILY_OCCLUDED:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -5642,18 +5523,15 @@
       "clip": "abn_0021.mp4",
       "frames": 25,
       "peak_score": 0.94,
-      "top5_mean_score": 0.9186,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9959,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -5672,8 +5550,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9998,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
@@ -5699,14 +5577,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9958,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 32,
@@ -5714,7 +5588,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -5727,6 +5600,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9989,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
@@ -5735,7 +5609,7 @@
       ],
       "violence_frames": 7,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -5752,6 +5626,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -5805,7 +5680,7 @@
       ],
       "violence_frames": 18,
       "following_frames": 0,
-      "aggression_frames": 3,
+      "aggression_frames": 9,
       "distress_frames": 0,
       "categories": [
         "facial_aggression",
@@ -5845,9 +5720,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9942,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -5870,9 +5743,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9569,
       "weapons_seen": [
-        "WEAPON_IN_USE:gun",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -5895,17 +5767,15 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PRESENT:blunt_object"
       ],
       "violence_frames": 14,
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
-        "weapon_partial"
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -5917,10 +5787,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9049,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 5,
@@ -5941,8 +5808,7 @@
       "mcov_peak": 0.731,
       "weapons_seen": [
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 10,
       "following_frames": 0,
@@ -5963,7 +5829,6 @@
       "weapons_seen": [
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 1,
@@ -5985,7 +5850,7 @@
       "mcov_peak": 0.9632,
       "weapons_seen": [
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
         "WEAPON_PRESENT:gun",
         "WEAPON_PRESENT:knife"
@@ -6004,22 +5869,22 @@
       "clip": "abn_0051.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.936,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9999,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 2,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial"
+        "facial_aggression",
+        "weapon_in_use"
       ],
       "label": 1
     },
@@ -6031,21 +5896,21 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 10,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_partial"
       ],
       "label": 1
     },
@@ -6057,10 +5922,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9996,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:blunt_object",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -6085,7 +5952,7 @@
       "mcov_peak": 0.9973,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -6112,10 +5979,8 @@
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6123,9 +5988,7 @@
       "following_frames": 0,
       "aggression_frames": 0,
       "distress_frames": 0,
-      "categories": [
-        "weapon_partial"
-      ],
+      "categories": [],
       "label": 1
     },
     {
@@ -6136,15 +5999,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6408,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 11,
@@ -6152,6 +6010,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use"
       ],
       "label": 1
@@ -6164,9 +6023,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6034,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -6178,7 +6035,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -6191,9 +6047,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9991,
       "weapons_seen": [
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
@@ -6269,16 +6123,16 @@
       "mcov_peak": 0.9222,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 17,
       "following_frames": 0,
-      "aggression_frames": 21,
+      "aggression_frames": 16,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -6295,6 +6149,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -6305,6 +6160,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -6318,8 +6174,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 1.0,
       "weapons_seen": [
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:blunt_object",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 0,
@@ -6327,7 +6183,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_partial"
+        "weapon_partial",
+        "weapon_present"
       ],
       "label": 1
     },
@@ -6335,14 +6192,12 @@
       "clip": "abn_0077.mp4",
       "frames": 39,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8832,
+      "top5_mean_score": 0.8936,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7846,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
@@ -6365,6 +6220,7 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -6388,14 +6244,9 @@
       "mcov_peak": 0.9888,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun",
         "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 16,
@@ -6423,9 +6274,11 @@
       ],
       "violence_frames": 2,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
-      "categories": [],
+      "categories": [
+        "facial_aggression"
+      ],
       "label": 1
     },
     {
@@ -6436,10 +6289,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8236,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 5,
@@ -6447,6 +6299,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -6455,11 +6308,10 @@
       "clip": "abn_0087.mp4",
       "frames": 24,
       "peak_score": 0.94,
-      "top5_mean_score": 0.8728,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.5981,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6480,18 +6332,15 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9911,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:blunt_object",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 4,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
         "weapon_partial"
@@ -6511,7 +6360,6 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6533,7 +6381,7 @@
       "mcov_peak": 0.9936,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "WEAPON_IN_USE:blunt_object",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -6556,33 +6404,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9813,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:gun",
-        "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
-        "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
-      ],
-      "violence_frames": 0,
-      "following_frames": 0,
-      "aggression_frames": 0,
-      "distress_frames": 0,
-      "categories": [
-        "weapon_in_use",
-        "weapon_partial"
-      ],
-      "label": 1
-    },
-    {
-      "clip": "abn_0097.mp4",
-      "frames": 31,
-      "peak_score": 0.94,
-      "top5_mean_score": 0.9166,
-      "peak_level": "CRITICAL",
-      "mcov_peak": 0.9917,
-      "weapons_seen": [
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -6595,8 +6417,28 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "crowd_or_motion_anomaly",
-        "weapon_present"
+        "weapon_in_use"
+      ],
+      "label": 1
+    },
+    {
+      "clip": "abn_0097.mp4",
+      "frames": 31,
+      "peak_score": 0.912,
+      "top5_mean_score": 0.9104,
+      "peak_level": "CRITICAL",
+      "mcov_peak": 0.9917,
+      "weapons_seen": [
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
+      ],
+      "violence_frames": 0,
+      "following_frames": 0,
+      "aggression_frames": 0,
+      "distress_frames": 0,
+      "categories": [
+        "crowd_or_motion_anomaly"
       ],
       "label": 1
     },
@@ -6608,7 +6450,6 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9751,
       "weapons_seen": [
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -6631,12 +6472,8 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8391,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
@@ -6660,12 +6497,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8638,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
-        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 6,
@@ -6673,7 +6507,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -6691,7 +6524,6 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6715,6 +6547,7 @@
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
@@ -6727,6 +6560,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "weapon_in_use",
         "weapon_partial"
       ],
       "label": 1
@@ -6740,6 +6574,7 @@
       "mcov_peak": 0.7607,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -6750,6 +6585,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -6762,6 +6598,7 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8228,
       "weapons_seen": [
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6784,18 +6621,14 @@
       "mcov_peak": 0.9727,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:blunt_object",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 26,
       "following_frames": 0,
@@ -6810,12 +6643,14 @@
     {
       "clip": "abn_0115.mp4",
       "frames": 25,
-      "peak_score": 0.88,
-      "top5_mean_score": 0.88,
+      "peak_score": 0.94,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.6296,
       "weapons_seen": [
+        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6863,7 +6698,6 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 13,
@@ -6883,16 +6717,18 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9599,
       "weapons_seen": [
+        "WEAPON_IN_USE:blunt_object",
+        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
+        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 0,
       "following_frames": 0,
-      "aggression_frames": 0,
+      "aggression_frames": 1,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -6905,13 +6741,11 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.7964,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6933,13 +6767,10 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.764,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 18,
@@ -6965,6 +6796,7 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -6973,7 +6805,6 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "facial_aggression",
         "weapon_partial"
       ],
       "label": 1
@@ -6986,12 +6817,9 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9009,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
         "SUSPECTED_CONCEALED_WEAPON:gun",
-        "TEMPORARILY_OCCLUDED:blunt_object",
-        "TEMPORARILY_OCCLUDED:gun",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -7002,7 +6830,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 1
     },
@@ -7016,10 +6845,9 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -7043,10 +6871,8 @@
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
-        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -7055,7 +6881,8 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
-        "weapon_in_use"
+        "weapon_in_use",
+        "weapon_partial"
       ],
       "label": 1
     },
@@ -7069,12 +6896,13 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun"
       ],
       "violence_frames": 2,
       "following_frames": 0,
@@ -7096,10 +6924,8 @@
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "TEMPORARILY_OCCLUDED:gun",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
@@ -7126,7 +6952,6 @@
         "SUSPECTED_CONCEALED_WEAPON:knife",
         "TEMPORARILY_OCCLUDED:gun",
         "TEMPORARILY_OCCLUDED:knife",
-        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
@@ -7137,6 +6962,7 @@
       "aggression_frames": 0,
       "distress_frames": 0,
       "categories": [
+        "facial_aggression",
         "weapon_in_use",
         "weapon_partial"
       ],
@@ -7146,18 +6972,17 @@
       "clip": "abn_0141.mp4",
       "frames": 30,
       "peak_score": 0.94,
-      "top5_mean_score": 0.924,
+      "top5_mean_score": 0.94,
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9964,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:gun",
         "SUSPECTED_CONCEALED_WEAPON:knife",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 19,
       "following_frames": 0,
@@ -7181,7 +7006,7 @@
         "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
-        "WEAPON_PARTIALLY_OCCLUDED:gun",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
       ],
       "violence_frames": 1,
@@ -7201,12 +7026,14 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.9974,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:blunt_object",
-        "WEAPON_IN_USE:blunt_object",
+        "SUSPECTED_CONCEALED_WEAPON:knife",
+        "TEMPORARILY_OCCLUDED:knife",
         "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
-        "WEAPON_PARTIALLY_OCCLUDED:knife"
+        "WEAPON_PARTIALLY_OCCLUDED:knife",
+        "WEAPON_PRESENT:gun",
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 7,
       "following_frames": 0,
@@ -7226,12 +7053,12 @@
       "peak_level": "CRITICAL",
       "mcov_peak": 0.8801,
       "weapons_seen": [
-        "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
+        "WEAPON_IN_USE:blunt_object",
         "WEAPON_IN_USE:knife",
+        "WEAPON_PARTIALLY_OCCLUDED:blunt_object",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife",
-        "WEAPON_PRESENT:gun"
+        "WEAPON_PRESENT:knife"
       ],
       "violence_frames": 12,
       "following_frames": 0,
@@ -7251,7 +7078,6 @@
       "mcov_peak": 1.0,
       "weapons_seen": [
         "SUSPECTED_CONCEALED_WEAPON:knife",
-        "WEAPON_IN_USE:gun",
         "WEAPON_IN_USE:knife",
         "WEAPON_PARTIALLY_OCCLUDED:gun",
         "WEAPON_PARTIALLY_OCCLUDED:knife"
