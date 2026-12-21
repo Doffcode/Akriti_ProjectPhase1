@@ -1,5 +1,7 @@
 # Glossary
 
+- AMP: Automatic Mixed Precision
+- AP: Average Precision
 - API: Application Programming Interface
 - AUC: Area Under the Receiver Operating Characteristic Curve
 - BoT-SORT: Bag of Tricks Simple Online and Realtime Tracking
@@ -9,6 +11,8 @@
 - CPU: Central Processing Unit
 - DLBP: Directional Local Binary Pattern
 - EER: Equal Error Rate
+- EMOTIC: Emotions in Context Dataset
+- FER: Facial Expression Recognition
 - FN: False Negative
 - FP: False Positive
 - FPR: False Positive Rate
@@ -23,11 +27,13 @@
 - LA: Approximation Sub-band (Low-Low Haar Wavelet Output)
 - LK: Lucas–Kanade
 - LR: Logistic Regression
+- MAE: Mean Absolute Error
 - mAP: Mean Average Precision
 - MCOV: Multi-Region-of-Interest Covariance
 - MOT: Multi-Object Tracking
 - NLPCA: Nonlinear Principal Component Analysis
 - NMS: Non-Maximum Suppression
+- ONNX: Open Neural Network Exchange
 - PCA: Principal Component Analysis
 - PR: Precision–Recall
 - RBF: Radial Basis Function
@@ -38,5 +44,7 @@
 - ROI: Region of Interest
 - RTSP: Real-Time Streaming Protocol
 - SGD: Stochastic Gradient Descent
+- SSH: Secure Shell
 - SVM: Support Vector Machine
 - UUID: Universally Unique Identifier
+- VAD: Valence, Arousal, and Dominance

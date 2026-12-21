@@ -1,7 +1,7 @@
 [project]
 name = "intelligent-threat-detection-framework"
 version = "1.0.0"
-description = "An Intelligent Threat Detection Framework for Smart Surveillance: Indian-context occlusion-aware weapon detection, facial aggression (NLPCA-SVM), and body movement / violence / following analysis (MCOV-LR + pose kinematics)."
+description = "An Intelligent Threat Detection Framework for Smart Surveillance: Indian-context occlusion-aware weapon detection, in-the-wild facial & context emotion recognition (HSEmotion + EMOTIC fallback), and body movement / violence / following analysis (MCOV-LR + pose kinematics)."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -25,6 +25,8 @@ dependencies = [
     "datasets>=3.0",
     "joblib>=1.4",
     "tqdm>=4.66",
+    "emotiefflib>=1.1",
+    "onnxruntime>=1.19",
 ]
 
 [project.optional-dependencies]

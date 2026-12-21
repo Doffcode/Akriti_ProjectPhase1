@@ -1,0 +1,120 @@
+{
+  "dataset": "EMOTIC CVPR 2017 real images (body + scene context)",
+  "split_counts": {
+    "train": 16001,
+    "val": 2397,
+    "test": 5368
+  },
+  "epochs": 8,
+  "train_seconds": 688.9,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5013,
+      "val_map_26": 0.3458,
+      "val_agg_auc": 0.6914,
+      "val_dist_auc": 0.5846,
+      "val_vad_mae": 0.8283
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.4497,
+      "val_map_26": 0.3605,
+      "val_agg_auc": 0.7108,
+      "val_dist_auc": 0.6197,
+      "val_vad_mae": 0.7972
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4311,
+      "val_map_26": 0.3737,
+      "val_agg_auc": 0.6998,
+      "val_dist_auc": 0.6328,
+      "val_vad_mae": 0.812
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4038,
+      "val_map_26": 0.3831,
+      "val_agg_auc": 0.7217,
+      "val_dist_auc": 0.6658,
+      "val_vad_mae": 0.7904
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.3698,
+      "val_map_26": 0.3895,
+      "val_agg_auc": 0.7072,
+      "val_dist_auc": 0.6446,
+      "val_vad_mae": 0.7658
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3271,
+      "val_map_26": 0.3809,
+      "val_agg_auc": 0.6598,
+      "val_dist_auc": 0.6291,
+      "val_vad_mae": 0.7739
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.289,
+      "val_map_26": 0.3847,
+      "val_agg_auc": 0.6628,
+      "val_dist_auc": 0.6354,
+      "val_vad_mae": 0.7706
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2664,
+      "val_map_26": 0.3824,
+      "val_agg_auc": 0.6561,
+      "val_dist_auc": 0.625,
+      "val_vad_mae": 0.7653
+    }
+  ],
+  "test_metrics": {
+    "instances": 5368,
+    "mean_ap_26": 0.2851,
+    "per_category_ap": {
+      "Affection": 0.3212,
+      "Anger": 0.18,
+      "Annoyance": 0.1828,
+      "Anticipation": 0.5849,
+      "Aversion": 0.0946,
+      "Confidence": 0.8035,
+      "Disapproval": 0.1728,
+      "Disconnection": 0.277,
+      "Disquietment": 0.2094,
+      "Doubt/Confusion": 0.1842,
+      "Embarrassment": 0.0227,
+      "Engagement": 0.8617,
+      "Esteem": 0.1522,
+      "Excitement": 0.696,
+      "Fatigue": 0.133,
+      "Fear": 0.0645,
+      "Happiness": 0.7364,
+      "Pain": 0.0923,
+      "Peace": 0.2371,
+      "Pleasure": 0.4859,
+      "Sadness": 0.2266,
+      "Sensitivity": 0.0798,
+      "Suffering": 0.2585,
+      "Surprise": 0.1101,
+      "Sympathy": 0.1457,
+      "Yearning": 0.1004
+    },
+    "vad_mae": {
+      "valence": 0.9538,
+      "arousal": 1.031,
+      "dominance": 0.8626,
+      "mean": 0.9491
+    },
+    "surveillance_groups": {
+      "aggression_positives": 502,
+      "aggression_roc_auc": 0.7234,
+      "distress_positives": 1040,
+      "distress_roc_auc": 0.6393
+    }
+  }
+}

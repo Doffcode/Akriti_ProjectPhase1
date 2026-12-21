@@ -55,7 +55,9 @@ def create_app(config_path: str | Path | None = None) -> FastAPI:
                 },
                 "expression": {
                     "enabled": pipeline.expression_mod.enabled,
-                    "trained": pipeline.expression_mod._pipeline is not None,
+                    "trained": pipeline.expression_mod.is_ready,
+                    "backend": pipeline.expression_mod.backend,
+                    "emotic_fallback": pipeline.expression_mod.has_emotic_fallback,
                 },
                 "movement": {
                     "enabled": pipeline.movement_mod.enabled,

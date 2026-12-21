@@ -10,7 +10,7 @@ Indian CCTV incidents frequently involve blunt impact weapons (wooden *lathis*, 
 
 ### Dual-Scale Full-Frame and ROI Zoom Detection
 
-Small knives and partially occluded rods often fall below full-frame detection confidence at 640 px inference resolution. Module 1 executes three complementary YOLOv8s passes per frame:
+Small knives and partially occluded rods often fall below full-frame detection confidence at 640 px inference resolution. Module 1 executes three complementary YOLOv8m passes per frame:
 
 1. **Full-Frame Pass:** Detects overt weapons at `conf_threshold = 0.22`.
 2. **Person-ROI Zoom Pass:** Expands each tracked person's bounding box by `roi_zoom_padding = 0.28` (`min` edge $\ge 32$ px) and runs inference at a sensitive `partial_occlusion_conf = 0.16`, projecting relative box coordinates back to full-frame space.
@@ -41,7 +41,7 @@ Standard object detectors lose state immediately when a subject turns away or sl
 - **RGB Biomechanical Concealed-Carry Cues:** Independently of prior sighting, `ConcealedWeaponCueAnalyzer` (`src/modules/weapon/concealed.py`) tracks normalized hip displacements and left/right wrist trajectories over a 45-frame history window. When a person is actively walking ($\Delta_{\text{hip}} \ge 0.14$ body-heights), two behavioral indicators are tested: (a) **arm-swing asymmetry** where peak swing ratio satisfies $\frac{A_{\text{high}}}{\max(A_{\text{low}}, 10^{-4})} \ge 2.2$ (or $A_{\text{low}} < 0.025$) while the pinned wrist stays within $0.24 \cdot h_{\text{person}}$ of the hip centroid; and (b) **sustained waistband reach** where wrist-to-hip distance remains $< 0.16$ body-heights for at least `waist_reach_frames = 8` frames. Concurrent cues or strong asymmetry near the waist flag `SUSPECTED_CONCEALED_WEAPON` (confidence capped at 0.85), explicitly treated as an indirect behavioral risk indicator rather than verified X-ray detection.
 
 ::: {#alg-weapon-module}
-1. Run full-frame YOLOv8s pass at confidence 0.22 and zoomed person/wrist ROI passes at confidence 0.16.
+1. Run full-frame YOLOv8m pass at confidence 0.22 and zoomed person/wrist ROI passes at confidence 0.16.
 2. Deduplicate overlapping boxes per class via NMS (IoU $\ge 0.45$) and associate each box to the nearest wrist ($\le 0.50$ body-height) or person box.
 3. Update per-track hit streaks and classify visible boxes into `WEAPON_IN_USE`, `WEAPON_PARTIALLY_OCCLUDED`, or `WEAPON_PRESENT`.
 4. For tracks with confirmed weapon memory missing in the current frame, check hand-to-hip concealment ($\le 22$ frames) or emit `TEMPORARILY_OCCLUDED` ($\le 18$ frames).
@@ -52,34 +52,35 @@ Indian-context weapon detection, occlusion persistence, and concealed-carry cue 
 
 The five-step execution order is summarized in @alg-weapon-module.
 
-## Module 2: Facial Expression and Aggression Pipeline
+## Module 2: HSEmotion and EMOTIC Context-Aware Emotion Pipeline
 
-Module 2 (`src/modules/expression/`) implements the global Haar wavelet, local Gabor wavelet, NLPCA dimensionality reduction, weighted fusion, and SVM classification architecture of Reddy et al. [@reddy2019facial] adapted for tracked CCTV face crops.
+Module 2 (`src/modules/expression/`) replaces the earlier laboratory-oriented Haar/Gabor + NLPCA-SVM baseline [@reddy2019facial] with a two-tier deep surveillance architecture combining **HSEmotion** [@savchenko2021facial] for clear frontal faces and a dual-stream **EMOTIC** body-plus-scene context fallback [@kosti2019context] whenever a CCTV face fails quality gating.
 
-### Global Haar and Local Gabor Feature Extraction
+### Primary Clear-Face Stream: HSEmotion (EfficientNet-B2) + Real-Data Probe
 
-Every quality-verified crop (`face_quality_ok = True`) is converted to grayscale, resized to $64 \times 64$ pixels, and histogram-equalized into normalized intensities $\mathbf{I}_{\text{norm}} \in [0, 1]^{64 \times 64}$ (`preprocess_face`).
+For every tracked person passing the three-way quality gate (`face_quality_ok = True`), `HSEmotionBackend` (`src/modules/expression/hsemotion_backend.py`) executes the pretrained `enet_b2_8` ONNX backbone [@savchenko2021facial] ($260 \times 260$ RGB input, VGGFace2 identity pretraining followed by real AffectNet 8-class fine-tuning [@mollahosseini2019affectnet]), producing a compact 1,408-dimensional visual embedding $\mathbf{e} \in \mathbb{R}^{1408}$ (with `enet_b0_8_best_vgaf` 1,280-dim embeddings also supported via configuration). To adapt pretrained AffectNet features cleanly to the target six-class deployment taxonomy (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`) without synthetic augmentation, embeddings are standardized (`StandardScaler`) and classified via an L2-regularized multinomial logistic-regression probe (`LogisticRegression`, fitted strictly on the 3,798 real training faces).
 
-- **Global Structure (`extract_haar_la_features`):** A 2-level 2D HWT extracts the low-frequency approximation sub-band (LA) of dimension $16 \times 16$, flattened into an L2-normalized 256-dimensional vector $\mathbf{x}_g$.
-- **Local Micro-Texture (`extract_gabor_features`):** A filter bank (`build_gabor_bank`) spans 4 spatial scales ($s \in \{0,1,2,3\}$, $f = \sqrt{2}$, $k_{\max} = \pi/2$) and 5 orientations ($\theta_o = \pi o / 5$) with $15 \times 15$ DC-corrected complex kernels. Real and imaginary convolution responses combine into magnitude maps pooled to $8 \times 8$ per kernel, yielding an L2-normalized 1280-dimensional local descriptor $\mathbf{x}_l$ ($20 \times 64$).
+### CCTV Context Fallback Stream: Dual-Stream EMOTIC (Body + Scene)
 
-### Five-Layer NLPCA Compression, Weighted Fusion, and RBF-SVM
+When a pedestrian turns away from the camera, appears blurred, or falls below `face_min_size_px = 22` px (`face_quality_ok = False`), `EmoticContextFallback` (`src/modules/expression/emotic_fallback.py`) invokes a dual-stream PyTorch network (`EmoticDualStreamNet`) inspired by Kosti et al. [@kosti2019context]:
 
-To suppress illumination noise and correlate nonlinear facial landmarks, separate five-layer bottleneck autoencoders (`NLPCAReducer`) compress $\mathbf{x}_g$ and $\mathbf{x}_l$ via $\tanh$ hidden layers with compression ratio 20 (minimum 12 bottleneck dimensions), trained for 80 Adam epochs at learning rate $10^{-3}$, weight decay $10^{-5}$, and batch size 64 using Mean Squared Error reconstruction loss. Encoded embeddings are standardized (`StandardScaler`) and scaled by variance-based feature weights $w_j = \frac{\operatorname{Var}(z_j)}{\sum_k \operatorname{Var}(z_k)}$ prior to concatenation (`weighted` fusion) and multi-class classification by a probability-calibrated RBF-SVM (`C=3.0`, balanced class weights) across six emotions: `anger`, `disgust`, `fear`, `joy`, `sad`, and `surprise`.
+1. **Body Stream:** An ImageNet-pretrained `ResNet-18` encoder extracts a 512-dimensional posture representation from the tight `TrackedPerson.bbox` crop resized to $224 \times 224$.
+2. **Scene Context Stream:** A parallel ImageNet-pretrained `ResNet-18` encoder extracts a 512-dimensional environmental representation from the full CCTV frame resized to $224 \times 224$.
+3. **Fusion and Dual Prediction Heads:** Concatenated embeddings ($1024$ dims) pass through `Linear(1024 -> 256) -> BatchNorm1d -> ReLU -> Dropout(0.4)` feeding two outputs: (a) 26 multi-label discrete emotion logits trained with damped class-balanced binary cross-entropy ($\text{pos\_weight}_c = \operatorname{clip}(\sqrt{N_{\text{neg},c} / N_{\text{pos},c}},\, 1.0,\, 8.0)$), and (b) 3 continuous Valence, Arousal, and Dominance (VAD) predictions normalized to $[0, 1]$ trained with `SmoothL1Loss`.
 
 ### Rolling Aggression and Distress Risk Mapping
 
-Single-frame face expressions flicker under slight head rotation. `ExpressionDetectorModule` smooths class probabilities over a rolling queue of `rolling_window_frames = 6` frames per `track_id` and derives continuous threat priors:
+Single-frame predictions flicker under rapid head turns or illumination changes. `ExpressionDetectorModule` smooths per-track emotion probabilities and risk scores over `rolling_window_frames = 6` frames. For clear faces (`hsemotion`), risk scores follow:
 
 $$
-S_{\text{aggression}} = \min\!\left(1.0,\; 0.75\,p(\text{anger}) + 0.25\,p(\text{disgust})\right)
+S_{\text{aggression}} = \min\!\left(1.0,\; 0.70\,p(\text{anger}) + 0.20\,p(\text{disgust}) + 0.10\,p(\text{contempt})\right)
 $$ {#eq-expr-agg}
 
 $$
 S_{\text{distress}} = \min\!\left(1.0,\; 0.85\,p(\text{fear}) + 0.15\,p(\text{sad})\right)
 $$ {#eq-expr-dist}
 
-Values reaching `aggression_threshold = 0.42` or `distress_threshold = 0.42` via @eq-expr-agg and @eq-expr-dist inject explainable alerts into the Threat Fusion Engine.
+When routed to the EMOTIC fallback (`emotic_context`), aggression aggregates `Anger` (0.50), `Annoyance` (0.25), `Disapproval` (0.15), and `Aversion` (0.10) modulated by low-valence high-arousal dominance ($0.22\,(1-V)\,A\,D$), while distress aggregates `Fear` (0.40), `Suffering` (0.20), `Pain` (0.20), `Sadness` (0.12), and `Disquietment` (0.08) modulated by $0.20\,(1-V)\,A\,(1-D)$, scaled conservatively by `score_scale = 0.85`. Scores reaching `aggression_threshold = 0.42` or `distress_threshold = 0.42` via @eq-expr-agg and @eq-expr-dist trigger explainable alerts in the Threat Fusion Engine.
 
 ## Module 3: Body Movement, Violence, and Following Analysis
 

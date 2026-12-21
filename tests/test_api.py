@@ -16,6 +16,7 @@ def test_health_and_module_toggles() -> None:
     body = res.json()
     assert body["status"] == "ok"
     assert set(body["modules"].keys()) == {"weapon", "expression", "movement"}
+    assert body["modules"]["expression"]["backend"] == "hsemotion"
 
     t_res = client.post("/api/modules/toggle", json={"module": "expression", "enabled": False})
     assert t_res.status_code == 200

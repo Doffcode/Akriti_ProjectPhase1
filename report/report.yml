@@ -4,8 +4,10 @@ date: "December 2026"
 citation_style: ieee
 target_pages: [30, 55]
 not_abbreviations:
+  - AFEW
   - BGR
   - C2f
+  - CAER
   - CK
   - COCO
   - CRITICAL
@@ -15,13 +17,16 @@ not_abbreviations:
   - DB
   - DC
   - DOCX
+  - EMOTIC
   - F1
   - F2
   - F3
   - FER2013
+  - FERV39k
   - FP16
   - GPU
   - HF
+  - HSEmotion
   - HTML
   - INT8
   - JPEG
@@ -30,8 +35,11 @@ not_abbreviations:
   - ML
   - MOG2
   - MP4
+  - ONNX
   - PDF
+  - POSTER
   - RAF
+  - RAN
   - RGB
   - RWF
   - SCFD
@@ -45,6 +53,8 @@ not_abbreviations:
   - UMN
   - URL
   - V100
+  - VAD
+  - VGAF
   - YAML
   - YOLO
   - YOLOv8

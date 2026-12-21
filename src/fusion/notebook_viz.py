@@ -228,7 +228,7 @@ def run_visual_walkthrough(
         plt.plot(ts_arr, [t["threat"] for t in timeline], label="Fused Threat Score", linewidth=2.2, color="#ef4444")
         plt.plot(ts_arr, [t["mcov"] for t in timeline], label="MCOV Motion Anomaly (Paper 2)", linestyle="--", color="#f59e0b")
         plt.plot(ts_arr, [t["violence"] for t in timeline], label="Pose Violence Kinematics", linestyle=":", color="#8b5cf6")
-        plt.plot(ts_arr, [t["aggression"] for t in timeline], label="Facial Aggression (Paper 1)", linestyle="-.", color="#10b981")
+        plt.plot(ts_arr, [t["aggression"] for t in timeline], label="Facial/Context Aggression (HSEmotion+EMOTIC)", linestyle="-.", color="#10b981")
         f_th = cfg.get("fusion", {}).get("thresholds", {})
         t_med = float(f_th.get("medium", 0.32))
         t_high = float(f_th.get("high", 0.58))

@@ -2,7 +2,7 @@ flowchart TD
   V["VideoSource (15 fps, max 1280 px)"] --> T["PersonTrackerPose\n(YOLOv8n-Pose + BoT-SORT Re-ID)"]
   T --> C["Build Immutable FrameContext\n(IDs, 17-pt Skeletons, Gated Faces)"]
   C --> W["Module 1: Weapon\n(weight = 0.45)"]
-  C --> E["Module 2: Expression\n(weight = 0.20)"]
+  C --> E["Module 2: HSEmotion\n+ EMOTIC Fallback (w = 0.20)"]
   C --> M["Module 3: Movement\n(weight = 0.35)"]
   W --> F["ThreatFusionEngine\n(Weighted + Rule Escalation)"]
   E --> F

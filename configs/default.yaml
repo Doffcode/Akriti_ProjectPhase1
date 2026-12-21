@@ -45,15 +45,23 @@ modules:
 
   expression:
     enabled: true
-    backend: "nlpca_svm" # Paper 1: HWT(LA) + Gabor(4x5) + NLPCA + Weighted Fusion + RBF-SVM
-    weights_path: "weights/expression_nlpca_svm.joblib"
-    emotions: ["anger", "disgust", "fear", "joy", "sad", "surprise"]
+    backend: "hsemotion" # "hsemotion" (Savchenko, 2021 EfficientNet/EmotiEffLib) or legacy "nlpca_svm"
+    model_name: "enet_b2_8" # VGGFace2 -> AffectNet 8-class EfficientNet-B2 (1408-dim embeddings)
+    engine: "onnx" # "onnx" (fast, portable, Colab-safe) or "torch"
+    calibration_path: "weights/expression_hsemotion_probe.joblib" # optional real-data head probe
+    weights_path: "weights/expression_nlpca_svm.joblib" # legacy ablation fallback
+    emotions: ["anger", "contempt", "disgust", "fear", "joy", "neutral", "sad", "surprise"]
     gabor_scales: 4
     gabor_orientations: 5
     nlpca_compression_ratio: 20
     rolling_window_frames: 6
-    aggression_threshold: 0.42 # anger + disgust weighted score
-    distress_threshold: 0.42 # fear score
+    aggression_threshold: 0.42 # anger + disgust + contempt weighted score
+    distress_threshold: 0.42 # fear + sadness weighted score
+    emotic_fallback:
+      enabled: true # Kosti et al. (2020) body + full-frame scene context fallback when face gate fails
+      weights_path: "weights/expression_emotic_context.pt"
+      img_size: 224
+      score_scale: 0.85
 
   movement:
     enabled: true

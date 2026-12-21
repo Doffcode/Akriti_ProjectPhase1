@@ -180,7 +180,7 @@ class ExpressionResult:
     aggression_score: float
     distress_score: float
     quality_ok: bool
-    backend_used: str = "nlpca_svm"
+    backend_used: str = "hsemotion"
 
     def to_dict(self) -> dict[str, Any]:
         return {

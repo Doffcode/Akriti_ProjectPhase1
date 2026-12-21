@@ -19,25 +19,51 @@ On the clean held-out Zenodo Dangerous Items evaluation split comprising 2,544 r
 
 : Held-out Indian-context weapon detection metrics on real Zenodo Dangerous Items images. {#tbl-weapon-eval}
 
-## Module 2: Facial Expression Classification and Baseline Comparison
+## Module 2: HSEmotion Facial Expression and EMOTIC Context Fallback
 
-Evaluated across the 1,629 held-out real faces (30% stratified test split combining CK+ and RAF-DB wild imagery), the Paper 1 NLPCA-SVM weighted-fusion pipeline attains 69.74% overall accuracy, 72.37% macro precision, 62.07% macro recall, 65.71% macro F1-score, and 69.75% weighted F1-score (@fig-expression-eval and @tbl-expression-eval). One-vs-Rest Receiver Operating Characteristic (ROC) AUC spans from 0.8445 (`anger`) to 0.9457 (`joy`) and 0.9296 (`surprise`), demonstrating meaningful probability ranking even on noisy web/surveillance-scale facial crops. Notice also that `fear` achieves high precision (88.46%) despite having only 46 test samples (due to RAF-DB class skew), whereas `anger` (63.61% recall) exhibits primary confusion against `joy` (46 instances) and `sad` (45 instances) under unconstrained head poses.
+Replacing the prior handcrafted Haar/Gabor + NLPCA-SVM pipeline [@reddy2019facial] with **HSEmotion** (`enet_b2_8` ONNX backbone [@savchenko2021facial] + L2-regularized real-data linear probe, `C=0.005`) produced a dramatic accuracy and recall leap across the **exact same 1,629 held-out real CK+ and RAF-DB faces** (@fig-expression-eval, @tbl-expression-eval, and @tbl-expression-ablation). Overall accuracy rose from **69.74% to 87.23% (+17.49 percentage points)**, macro F1 jumped from **65.71% to 84.22% (+18.51 points)**, weighted F1 rose from **69.75% to 87.15% (+17.40 points)**, and security-critical **`anger` recall rose from 63.61% to 86.69% (+23.08 points)** while `fear` recall jumped from **50.00% to 80.43% (+30.43 points)**. One-vs-Rest Receiver Operating Characteristic (ROC) AUC now spans **0.9690 (`anger`) to 0.9903 (`surprise`)**.
 
-![Normalized 6-class confusion matrix (left) and One-vs-Rest ROC curves with AUC scores (right) across 1,629 real CK+ and RAF-DB test faces.](figures/expression_eval){#fig-expression-eval width=94%}
+![Normalized 6-class confusion matrix (left) and One-vs-Rest ROC curves with AUC scores (right) for HSEmotion `enet_b2_8` + real-data probe across 1,629 real CK+ and RAF-DB test faces.](figures/expression_eval){#fig-expression-eval width=94%}
 
 | Emotion Class | Precision | Recall | F1-Score | Support | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| `anger` | 0.5309 | 0.6361 | 0.5787 | 338 | 0.8445 |
-| `disgust` | 0.8182 | 0.5339 | 0.6462 | 118 | 0.9078 |
-| `fear` | 0.8846 | 0.5000 | 0.6389 | 46 | 0.8967 |
-| `joy` | 0.8239 | 0.8540 | 0.8387 | 630 | 0.9457 |
-| `sad` | 0.5642 | 0.5534 | 0.5588 | 262 | 0.8725 |
-| `surprise` | 0.7204 | 0.6468 | 0.6816 | 235 | 0.9296 |
-| **Macro / Weighted Avg (n=1,629)** | **0.7237 / 0.7077** | **0.6207 / 0.6974** | **0.6571 / 0.6975** | **1,629** | — |
+| `anger` | 0.7772 | 0.8669 | 0.8196 | 338 | 0.9690 |
+| `disgust` | 0.8427 | 0.6356 | 0.7246 | 118 | 0.9714 |
+| `fear` | 0.8810 | 0.8043 | 0.8409 | 46 | 0.9902 |
+| `joy` | 0.9306 | 0.9365 | 0.9335 | 630 | 0.9893 |
+| `sad` | 0.8521 | 0.8359 | 0.8439 | 262 | 0.9809 |
+| `surprise` | 0.9000 | 0.8809 | 0.8903 | 235 | 0.9903 |
+| **Macro / Weighted Avg (n=1,629)** | **0.8639 / 0.8740** | **0.8267 / 0.8723** | **0.8422 / 0.8715** | **1,629** | — |
 
-: Per-class facial expression metrics on the combined CK+ and RAF-DB test set. {#tbl-expression-eval}
+: Per-class facial expression metrics for HSEmotion `enet_b2_8` + real-data probe on the exact 1,629-image CK+ and RAF-DB held-out split. {#tbl-expression-eval}
 
-Compared directly against Reddy et al. [@reddy2019facial], where weighted NLPCA-SVM achieved 98% (Dataset-I, 900 images), 97.66% (Dataset-II, 1,200 images), and 96.93% (Dataset-III, 1,500 images) on clean, posed CK+ portraits, our lower 69.74% overall accuracy is expected and directly reflects the real-world difficulty shift introduced by merging 4,500 in-the-wild RAF-DB faces containing severe illumination variance, partial occlusion, and non-frontal head yaw. Crucially, training strictly on CK+ would memorize studio lighting and fail in Indian CCTV deployments; multi-corpus training trades studio ceiling accuracy for genuine wild generalization safeguarded by our quality gate.
+| Method (Exact 1,629 Real Test Faces) | Accuracy (%) | Macro F1 (%) | Weighted F1 (%) | Anger Recall (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| Prior Baseline: Haar+Gabor+NLPCA-SVM [@reddy2019facial] | 69.74 | 65.71 | 69.75 | 63.61 |
+| HSEmotion `enet_b2_8` Zero-Shot (6-class slice) | 69.80 | 60.36 | 71.38 | 36.69 |
+| HSEmotion `enet_b0_8_best_vgaf` Zero-Shot (6-class slice) | 72.50 | 63.63 | 73.54 | 56.21 |
+| **HSEmotion `enet_b2_8` + Real-Data Probe (Selected)** | **87.23** | **84.22** | **87.15** | **86.69** |
+
+: Controlled ablation comparing the previous NLPCA-SVM baseline against zero-shot and calibrated HSEmotion backbones on identical held-out real faces. {#tbl-expression-ablation}
+
+While Reddy et al. [@reddy2019facial] reported 96.93%–98.00% on posed laboratory CK+ portraits, our wild evaluation mixes 4,500 unconstrained RAF-DB faces with harsh lighting, occlusion, and head yaw. Evaluating on the **entire 15,339-image RAF-DB 6-class subset** (3,068 held-out test faces, 20% stratified split) further confirms strong real-world generalization: zero-shot `enet_b0_8_best_vgaf` reaches 69.36% (macro F1 57.78%), whereas the `enet_b2_8` linear probe achieves **85.95% accuracy** (macro F1 **78.07%**, `anger` recall **86.36%**, `fear` recall **53.52%**).
+
+### EMOTIC Dual-Stream Body and Scene Context Fallback
+
+Trained strictly on the real **EMOTIC CVPR 2017** dataset (16,001 train / 2,397 val / 5,368 test person instances, 0 missing images) [@kosti2019context] for 8 epochs on an NVIDIA RTX A2000 GPU (`670` s wall time), `EmoticDualStreamNet` peaked at Epoch 5 with **38.95% validation `mAP-26`**, while model selection saved **Epoch 4** (highest combined selection score: `val mAP-26 = 38.31%`, aggression AUC `0.7217`, distress AUC `0.6658`, VAD Mean Absolute Error (MAE) `0.790`). On the **5,368 held-out real EMOTIC test instances** (@fig-emotic-eval and @tbl-emotic-eval), the dual-stream fallback attains **28.51% `mAP-26`**, mean continuous VAD MAE of **0.9491** (on a 1–10 scale: Valence `0.9538`, Arousal `1.0310`, Dominance `0.8626`), **0.7234 ROC-AUC** for aggression (`502` positives), and **0.6393 ROC-AUC** for distress (`1,040` positives)—providing meaningful threat signal purely from body posture and scene context whenever CCTV faces are turned away or blurred.
+
+![EMOTIC dual-stream validation convergence across 8 epochs (left) and held-out Average Precision on surveillance-relevant emotion categories across 5,368 test person instances (right).](figures/emotic_eval){#fig-emotic-eval width=94%}
+
+| EMOTIC Held-Out Test Metric (`n = 5,368` real persons) | Value |
+| :--- | :---: |
+| Mean Average Precision across 26 Categories (`mAP-26`) | **28.51%** |
+| Key High-Signal AP (`Engagement` / `Confidence` / `Happiness`) | 86.17% / 80.35% / 73.64% |
+| Threat & Distress AP (`Suffering` / `Sadness` / `Annoyance` / `Anger`) | 25.85% / 22.66% / 18.28% / 18.00% |
+| Continuous VAD MAE (Valence / Arousal / Dominance / Mean, 1--10) | 0.9538 / 1.0310 / 0.8626 / **0.9491** |
+| Aggression Group ROC-AUC (`n = 502` positive instances) | **0.7234** |
+| Distress Group ROC-AUC (`n = 1,040` positive instances) | **0.6393** |
+
+: Held-out EMOTIC CVPR 2017 body-plus-scene context fallback evaluation metrics. {#tbl-emotic-eval}
 
 ## Module 3: Movement Anomaly Classification and Baseline Comparison
 
@@ -59,7 +85,7 @@ Relative to Kumaran and Reddy [@kumaran2021classification], who reported UMN sce
 
 ## Module 4: Integrated End-to-End Combined Evaluation
 
-To measure holistic threat detection performance with BoT-SORT tracking and low false-negative tuning (`threshold = 0.32`), `training/evaluate_combined.py` processed all 300 real SCVD CCTV clips (150 normal, 150 threat). Results recorded in `outputs/combined_benchmark.json` are summarized in @fig-combined-eval and @tbl-combined-summary.
+To measure holistic threat detection performance with BoT-SORT tracking and low false-negative tuning (`threshold = 0.32`), `training/evaluate_combined.py` processed all 300 real SCVD CCTV clips (150 normal, 150 threat) stored on the remote Tesla V100 lab server (`outputs/combined_benchmark.json`). Note that these 300-clip aggregate numbers reflect the **prior NLPCA-SVM Module 2 configuration**, as the remote V100 host (`10.0.0.154`) hosting `data/movement_real` was unreachable over SSH during the local HSEmotion + EMOTIC upgrade. Live end-to-end verification of the upgraded Module 2 pipeline on local real CCTV clips confirmed **100% person-frame affect coverage** without blind spots: on `samples/real_abnormal_cctv.mp4` (27 frames), Module 2 routed **86 person-frames to `hsemotion`** and **19 blurred/turned-away person-frames to `emotic_context`** (peak aggression `0.523`, distress `0.222`, fused threat `0.940`); on `samples/real_normal_cctv.mp4` (39 frames), it routed **66 to `hsemotion`** and **18 to `emotic_context`** (peak aggression `0.547`, distress `0.328`, fused threat `0.940`). Results recorded in `outputs/combined_benchmark.json` are summarized in @fig-combined-eval and @tbl-combined-summary.
 
 ![Module trigger rates comparing normal and threat clips (left) and normalized clip-level confusion matrix at low-false-negative threshold 0.32 (right).](figures/combined_eval){#fig-combined-eval width=94%}
 
@@ -82,5 +108,5 @@ To measure holistic threat detection performance with BoT-SORT tracking and low 
 Examining @tbl-combined-summary and module trigger breakdowns yields crucial insight into real-world multi-modal fusion behavior:
 
 1. **Zero-Miss Safety Achieved:** Lowering ROI weapon zoom thresholds (`0.16`), weapon full-frame threshold (`0.22`), `mcov_anomaly_threshold` (`0.45`), violence thresholds (`0.48`), and fusion `MEDIUM` cutoff (`0.32`) eliminated missed threats completely: all 150 abnormal clips were flagged (`FN = 0`, 100.00% recall). In a separate end-to-end walkthrough on sample clip `abn_0000.mp4` (`Akriti_Complete_Demonstration.ipynb`), processing 27 frames reached peak threat score `0.940` with 1 logged incident.
-2. **Source of High Normal-Clip False Alarms (99.33%):** Evaluating clip-level **peak** single-frame score against threshold `0.32` caused 149 of 150 normal SCVD clips to cross the alarm floor at least once. Module activation breakdowns explain why: in normal clips, `weapon_any_rate` triggered on 84.00% of clips (typically transient ROI zoom false positives on phones/umbrellas or brief concealed-gait cues), `mcov_high_rate` on 52.00%, and `pose_violence_rate` on 47.33%, versus 100.00%, 92.67%, and 86.00% respectively on threat clips. Expression aggression triggered on 18.67% of threat clips vs 7.33% of normal clips because distant wide-angle surveillance subjects rarely satisfy the 22 px sharpness gate, while short SCVD violence clips exhibited 0% multi-second following events (`following_rate = 0.0`).
+2. **Source of High Normal-Clip False Alarms (99.33%):** Evaluating clip-level **peak** single-frame score against threshold `0.32` caused 149 of 150 normal SCVD clips to cross the alarm floor at least once. Module activation breakdowns explain why: in normal clips, `weapon_any_rate` triggered on 84.00% of clips (typically transient ROI zoom false positives on phones/umbrellas or brief concealed-gait cues), `mcov_high_rate` on 52.00%, and `pose_violence_rate` on 47.33%, versus 100.00%, 92.67%, and 86.00% respectively on threat clips. Under the prior face-only NLPCA-SVM module, expression aggression triggered on 18.67% of threat clips vs 7.33% of normal clips because distant wide-angle surveillance subjects rarely satisfied the 22 px sharpness gate—directly motivating the newly integrated **EMOTIC body-plus-scene context fallback**, while short SCVD violence clips exhibited 0% multi-second following events (`following_rate = 0.0`).
 3. **Diagnostic Implication:** While single-frame peak aggregation guarantees zero false negatives (`RD at EER` = 97.33% vs `ROC-AUC` = 59.62%), practical 24/7 CCTV deployment benefits from requiring multi-frame persistence (for instance, scoring via top-5 frame mean `top5_mean_score` or sustained multi-frame window quorum rather than a 1-frame spike) and raising zoomed ROI weapon confidence above `0.16` when not corroborated by high pose violence or MCOV scores.

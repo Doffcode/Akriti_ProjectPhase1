@@ -32,7 +32,7 @@ def build_notebook(out_path: Path) -> None:
 
 **Works locally AND on Google Colab (one-click `Runtime -> Run all`):**
 - **Local:** Automatically uses `src/`, `weights/`, `demo_assets/`, `samples/`, and `outputs/` in the repository — **zero uploads needed**.
-- **Google Colab:** Automatically installs `ultralytics`, `PyWavelets`, and `lap`, and loads `akriti_colab_bundle.zip` (from `/content/`, Google Drive `MyDrive/Akriti_ProjectPhase1`, or a one-click upload prompt).
+- **Google Colab:** Automatically installs `ultralytics`, `PyWavelets`, `lap`, `emotiefflib`, and `onnxruntime`, and loads `akriti_colab_bundle.zip` (from `/content/`, Google Drive `MyDrive/Akriti_ProjectPhase1`, or a one-click upload prompt).
 
 To test on your own CCTV video, set `CUSTOM_VIDEO_PATH` in **Cell 1**.
 
@@ -42,10 +42,10 @@ To test on your own CCTV video, set `CUSTOM_VIDEO_PATH` in **Cell 1**.
    - Training/validation convergence curves over 60 V100 epochs
    - Clean held-out Zenodo evaluation (`2,544` images): Per-Class Bar Chart, Confusion Matrix, Precision-Recall & F1-Confidence Curves
    - Live inference on real `gun`, `knife`, and `blunt_object` (*lathi*/rod) samples + kinematic `WEAPON_IN_USE` & concealed-carry gait asymmetry verification
-3. **Module 2 — Facial Expression & Aggression Detector (Paper 1: Reddy et al., 2019):**
-   - Live Haar Wavelet (`LA`) + Gabor Filter Bank (`4×5`) visualization on a real face
-   - Held-out evaluation (`CK+` + `RAF-DB`, `1,629` faces): 6×6 Confusion Matrix, Per-Class P/R/F1, Multi-Class ROC/AUC Curves
-   - Live `Paper1EmotionPipeline` predictions & calibrated Aggression / Distress scoring
+3. **Module 2 — Facial Expression & Context Emotion Detector (HSEmotion + EMOTIC Fallback):**
+   - Primary clear-face backbone: **HSEmotion (`enet_b2_8`, Savchenko, 2021)** + real-data linear probe, compared directly against the prior **NLPCA-SVM (Reddy et al., 2019)** baseline on the exact same `1,629` held-out real faces
+   - CCTV fallback stream: **EMOTIC (Kosti et al., 2020)** dual-stream `ResNet-18` (body + full scene context) predicting 26 emotions + continuous VAD whenever the face quality gate rejects a crop
+   - Live `HSEmotion` predictions & calibrated Aggression / Distress scoring
 4. **Module 3 — Body Movement, Violence & Following Detector (Paper 2: Kumaran & Reddy, 2021 + Kinematics):**
    - Live `MOG2` GMM foreground + Weighted Lucas–Kanade Optical Flow + $8\\times 8$ `MCOV F2` Covariance Heatmap (Normal vs. Fight CCTV)
    - Held-out `SCFD` evaluation (`300` real CCTV clips): ROC Curve, PR Curve, Confusion Matrix, and Threshold Sweep (`threshold = 0.45`)
@@ -73,7 +73,13 @@ from IPython.display import display
 IN_COLAB = ("google.colab" in sys.modules) or bool(os.environ.get("COLAB_RELEASE_TAG"))
 
 if IN_COLAB:
-    needed = [("ultralytics", "ultralytics"), ("pywt", "PyWavelets"), ("lap", "lap")]
+    needed = [
+        ("ultralytics", "ultralytics"),
+        ("pywt", "PyWavelets"),
+        ("lap", "lap"),
+        ("emotiefflib", "emotiefflib"),
+        ("onnxruntime", "onnxruntime"),
+    ]
     missing = [pkg for mod, pkg in needed if importlib.util.find_spec(mod) is None]
     if missing:
         print(f"Installing Colab dependencies: {missing} ...")
@@ -141,8 +147,7 @@ from src.core.config import load_config, resolve_device
 from src.core.schemas import BBox, FrameContext, Keypoints, TrackedPerson, ThreatLevel, WeaponState
 from src.core.video import VideoSource
 from src.fusion import SurveillancePipeline
-from src.modules.expression import ExpressionDetectorModule, Paper1EmotionPipeline
-from src.modules.expression.features import build_gabor_bank, extract_haar_la_features, preprocess_face
+from src.modules.expression import ExpressionDetectorModule, HSEmotionBackend
 from src.modules.movement import MovementDetectorModule
 from src.modules.movement.mcov import Paper2MCOVPipeline, compute_weighted_lucas_kanade, extract_roi_feature_samples
 from src.modules.weapon import WeaponDetectorModule
@@ -165,7 +170,7 @@ print(f"Project Root  : {ROOT}")
 print(f"Compute Dev   : {device}" + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
 print(f"Tracker       : {cfg['core']['tracker_config']} (person_conf={cfg['core']['person_conf']})")
 print(f"Weapon Wts    : {(ROOT / 'weights/weapon_indian_yolov8.pt').exists()} (conf={w_cfg['conf_threshold']}, roi={w_cfg['partial_occlusion_conf']})")
-print(f"Expression    : {(ROOT / 'weights/expression_nlpca_svm.joblib').exists()} (agg_thresh={e_cfg['aggression_threshold']})")
+print(f"Expression    : backend={e_cfg['backend']} ({e_cfg.get('model_name')}) | probe={(ROOT / e_cfg.get('calibration_path', '')).exists()} | emotic_fb={(ROOT / e_cfg.get('emotic_fallback', {}).get('weights_path', '')).exists()}")
 print(f"Movement      : {(ROOT / 'weights/movement_mcov_lr.joblib').exists()} (mcov_thresh={m_cfg['mcov_anomaly_threshold']})")
 print(f"Fusion Thresh : MEDIUM={fusion_th['medium']}, HIGH={fusion_th['high']}, CRITICAL={fusion_th['critical']}")
 """
@@ -176,7 +181,8 @@ print(f"Fusion Thresh : MEDIUM={fusion_th['medium']}, HIGH={fusion_th['high']}, 
 
 Every model was trained and benchmarked strictly on **real-world photographs and real CCTV video** with synthetic compositing augmentations disabled (`mosaic=0.0, mixup=0.0, copy_paste=0.0`):
 - **Module 1 (Weapons):** Real `gun`, `knife`, and `blunt_object` (*lathi*, wooden stick, iron rod, bat) imagery across clean training/validation splits and the `2,544`-image Zenodo held-out split.
-- **Module 2 (Expressions — Paper 1):** `5,427` real human faces (`CK+` `927` + `RAF-DB` `4,500`) across 6 basic expressions (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`).
+- **Module 2a (Primary Clear-Face — HSEmotion):** `5,427` real human faces (`CK+` `927` + `RAF-DB` `4,500`) across 6 expressions (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`) + `15,339` real `RAF-DB` benchmark.
+- **Module 2b (Context Fallback — EMOTIC CVPR 2017):** `16,001` train / `2,397` val / `5,369` test real person instances across 26 multi-label emotions + continuous Valence/Arousal/Dominance (VAD).
 - **Module 3 & 4 (Movement & Combined Evaluation):** `300` real CCTV clips (`150` normal + `150` fight/abnormal from SCFD/SCVD).
 """
         ),
@@ -393,61 +399,73 @@ print(f"Concealed-Carry Gait Check -> Pinned-hip walker flagged: {asym_hit} | Sy
         ),
         md(
             """
-## Section 3 — Module 2: Facial Expression & Aggression Detector (Paper 1: Reddy et al., 2019)
+## Section 3 — Module 2: HSEmotion (Savchenko, 2021) + EMOTIC Context Fallback (Kosti et al., 2020)
 
-1. **Haar Wavelet (`LA` sub-band, 256 dims):** Extracts illumination-resilient global facial structure.
-2. **Gabor Filter Bank (`4 scales × 5 orientations = 20 kernels`, 1,280 dims):** Captures localized facial muscle deformations.
-3. **Dual 5-Layer NLPCA + Weighted Fusion + Balanced RBF-SVM:** Compresses features nonlinearly and classifies 6 expressions (`anger`, `disgust`, `fear`, `joy`, `sad`, `surprise`).
-4. **Quality Gate & Risk Mapping:** Requires `min_size >= 22 px` and `Laplacian >= 15.0`, smoothing over `6` frames (`aggression >= 0.42`, `distress >= 0.42`).
+1. **Primary Clear-Face Stream (`HSEmotion`):** Pretrained `enet_b2_8` ONNX backbone (VGGFace2 → real AffectNet 8-class) + L2-regularized `LogisticRegression` probe trained strictly on the `3,798` real training faces.
+2. **CCTV Fallback Stream (`EMOTIC`):** Dual-stream `ResNet-18` (person body crop + full-frame scene context) predicting 26 discrete emotion probabilities and continuous VAD whenever a face fails resolution, sharpness, or pose quality gating.
+3. **Rolling Risk Mapping:** Smooths per-track scores over `6` frames (`aggression_threshold = 0.42`, `distress_threshold = 0.42`).
 """
         ),
         code(
             """
-# === CELL 6: Graph 5 — Live Paper 1 Feature Visualization (Haar LA + 4x5 Gabor Bank) ===
-sample_face_path = sorted((ASSETS / "expression_samples").glob("anger_*.jpg"))[0]
-face_bgr = cv2.imread(str(sample_face_path))
-face_norm = preprocess_face(face_bgr)
-haar_la = extract_haar_la_features(face_norm).reshape(16, 16)
-kernels = build_gabor_bank(scales=4, orientations=5)
+# === CELL 6: Graph 5 — Module 2 Upgrade Comparison & EMOTIC Context Fallback Convergence ===
+fig, axes = plt.subplots(1, 3, figsize=(17, 4.6))
 
-fig = plt.figure(figsize=(15, 6.5))
-gs = fig.add_gridspec(4, 8, wspace=0.25, hspace=0.35)
+# 5A: Baseline comparison on exact same 1,629 held-out real faces
+bl = expr_eval.get("comparison_baselines", {})
+bl_items = [
+    ("NLPCA-SVM\\n(Reddy 2019)", bl.get("previous_nlpca_svm", {}).get("accuracy", 0.6974) * 100),
+    ("HSEmotion B2\\n(Zero-Shot)", bl.get("hsemotion_zeroshot_enet_b2_8", {}).get("accuracy", 0.6980) * 100),
+    ("HSEmotion B0\\n(Zero-Shot)", bl.get("hsemotion_zeroshot_enet_b0_8_best_vgaf", {}).get("accuracy", 0.7250) * 100),
+    ("HSEmotion B2\\n(+Real Probe)", expr_eval["accuracy"] * 100),
+]
+b_names, b_vals = zip(*bl_items)
+b_cols = ["#94a3b8", "#60a5fa", "#3b82f6", "#16a34a"]
+axes[0].bar(b_names, b_vals, color=b_cols)
+axes[0].set_ylim(50, 100)
+axes[0].set_ylabel("Accuracy (%)")
+axes[0].set_title("Same 1,629 Held-Out Real Faces")
+for i, v in enumerate(b_vals):
+    axes[0].text(i, v + 1.0, f"{v:.2f}%", ha="center", fontweight="bold", fontsize=9)
 
-ax0 = fig.add_subplot(gs[:2, :2])
-ax0.imshow(cv2.cvtColor(face_bgr, cv2.COLOR_BGR2RGB))
-ax0.set_title(f"Real Face ({sample_face_path.name})", fontsize=9)
-ax0.axis("off")
+# 5B & 5C: EMOTIC validation convergence + held-out AP
+emotic_path = ASSETS / "emotic_eval.json"
+if emotic_path.exists():
+    emotic_eval = json.loads(emotic_path.read_text())
+    eh = emotic_eval["history"]
+    eps = [h["epoch"] for h in eh]
+    axes[1].plot(eps, [h["val_map_26"] * 100 for h in eh], "o-", lw=2, label="Val mAP-26 (%)")
+    ax1r = axes[1].twinx()
+    ax1r.plot(eps, [h["val_agg_auc"] for h in eh], "s--", color="#dc2626", lw=1.6, label="Aggression AUC")
+    ax1r.plot(eps, [h["val_dist_auc"] for h in eh], "^:", color="#7c3aed", lw=1.6, label="Distress AUC")
+    ax1r.set_ylim(0.5, 0.9)
+    axes[1].set_xlabel("Epoch")
+    axes[1].set_ylabel("mAP-26 (%)")
+    ax1r.set_ylabel("ROC-AUC")
+    axes[1].set_title("EMOTIC Dual-Stream Convergence")
+    l1, lb1 = axes[1].get_legend_handles_labels()
+    l2, lb2 = ax1r.get_legend_handles_labels()
+    axes[1].legend(l1 + l2, lb1 + lb2, loc="lower right", fontsize=7.5)
 
-ax1 = fig.add_subplot(gs[2:, 0])
-ax1.imshow(face_norm, cmap="gray")
-ax1.set_title("Equalized 64x64", fontsize=8)
-ax1.axis("off")
+    pap = emotic_eval["test_metrics"]["per_category_ap"]
+    focus = [c for c in ["Anger", "Annoyance", "Disapproval", "Fear", "Sadness", "Suffering", "Pain", "Happiness", "Engagement"] if c in pap]
+    fvals = [pap[c] * 100 for c in focus]
+    fcols = ["#dc2626" if c in ("Anger", "Annoyance", "Disapproval") else "#7c3aed" if c in ("Fear", "Sadness", "Suffering", "Pain") else "#2563eb" for c in focus]
+    axes[2].barh(focus[::-1], fvals[::-1], color=fcols[::-1])
+    axes[2].set_xlabel("Test Average Precision (%)")
+    axes[2].set_title(f"EMOTIC Held-Out AP (mAP26={emotic_eval['test_metrics']['mean_ap_26']*100:.2f}%)")
+else:
+    axes[1].text(0.5, 0.5, "emotic_eval.json not found", ha="center", va="center")
+    axes[2].text(0.5, 0.5, "Run training.train_emotic_context", ha="center", va="center")
 
-ax2 = fig.add_subplot(gs[2:, 1])
-ax2.imshow(haar_la, cmap="magma")
-ax2.set_title("Haar LA (16x16)", fontsize=8)
-ax2.axis("off")
-
-for s in range(4):
-    for o in range(5):
-        rk, ik = kernels[s * 5 + o]
-        mag = np.sqrt(cv2.filter2D(face_norm, cv2.CV_32F, rk) ** 2 + cv2.filter2D(face_norm, cv2.CV_32F, ik) ** 2)
-        axg = fig.add_subplot(gs[s, o + 3])
-        axg.imshow(mag, cmap="viridis")
-        if s == 0:
-            axg.set_title(f"Orient {o+1}", fontsize=8)
-        if o == 0:
-            axg.set_ylabel(f"Scale {s+1}", fontsize=8)
-        axg.set_xticks([])
-        axg.set_yticks([])
-
-fig.suptitle("Paper 1 Feature Extraction Live: Global Haar (LA) + Local Gabor (4x5)", fontsize=12, fontweight="bold")
+plt.suptitle("Module 2 Upgrade: HSEmotion Accuracy Jump & EMOTIC Context Fallback", fontsize=12.5, fontweight="bold")
+plt.tight_layout()
 plt.show()
 """
         ),
         code(
             """
-# === CELL 7: Graph 6 — Paper 1 Held-Out Evaluation (CK+ & RAF-DB Test Split) ===
+# === CELL 7: Graph 6 — HSEmotion Held-Out Evaluation (CK+ & RAF-DB Test Split) ===
 emos = expr_eval["emotions"]
 cm_e = np.array(expr_eval["confusion_matrix"], dtype=float)
 cm_e_norm = cm_e / np.maximum(cm_e.sum(axis=1, keepdims=True), 1.0)
@@ -487,23 +505,27 @@ plt.show()
         ),
         code(
             """
-# === CELL 8: Graph 7 — Live Expression Inference & Aggression Risk Scoring ===
-pipe1 = Paper1EmotionPipeline.load(ROOT / "weights/expression_nlpca_svm.joblib", device=device)
+# === CELL 8: Graph 7 — Live HSEmotion Inference & Aggression Risk Scoring ===
+hse_be = HSEmotionBackend(
+    model_name=str(e_cfg.get("model_name", "enet_b2_8")),
+    engine=str(e_cfg.get("engine", "onnx")),
+    device="cpu",
+    calibration_path=ROOT / e_cfg["calibration_path"] if e_cfg.get("calibration_path") else None,
+)
 face_samples = [sorted((ASSETS / "expression_samples").glob(f"{e}_*.jpg"))[0] for e in emos]
 
 fig, axes = plt.subplots(2, 6, figsize=(16, 5.8), gridspec_kw={"height_ratios": [1.2, 1.0]})
 for idx, fp in enumerate(face_samples):
     bgr = cv2.imread(str(fp))
-    probs = pipe1.predict_proba(bgr)
+    probs = hse_be.predict_proba(bgr)
     pred_emo = max(probs.items(), key=lambda kv: kv[1])[0]
-    agg = 0.75 * probs.get("anger", 0.0) + 0.25 * probs.get("disgust", 0.0)
-    distress = 0.85 * probs.get("fear", 0.0) + 0.15 * probs.get("sad", 0.0)
+    agg, distress = hse_be.compute_risk_scores(probs)
 
     axes[0, idx].imshow(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     axes[0, idx].set_title(f"True: {emos[idx]}\\nPred: {pred_emo}\\nAgg:{agg:.2f} | Fear:{distress:.2f}", fontsize=8.5)
     axes[0, idx].axis("off")
 
-    vals = [probs[e] for e in emos]
+    vals = [probs.get(e, 0.0) for e in emos]
     bar_cols = ["#dc2626" if e == pred_emo else "#64748b" for e in emos]
     axes[1, idx].barh(emos, vals, color=bar_cols)
     axes[1, idx].set_xlim(0, 1.0)
@@ -511,7 +533,7 @@ for idx, fp in enumerate(face_samples):
     if idx > 0:
         axes[1, idx].set_yticklabels([])
 
-fig.suptitle("Live Retrained Paper 1 NLPCA-SVM Predictions & Aggression/Distress Scores", fontsize=12, fontweight="bold")
+fig.suptitle("Live HSEmotion (enet_b2_8 + Real-Data Probe) Predictions & Aggression/Distress Scores", fontsize=12, fontweight="bold")
 plt.tight_layout()
 plt.show()
 """
@@ -680,9 +702,12 @@ def _run_clip(clip: Path, save_mp4: Path | None = None):
     pipeline.reset()
     writer = None
     rows, kf, incs = [], [], []
+    expr_backends = {}
     with VideoSource(str(clip), target_fps=15.0, max_width=1280) as vs:
         for fidx, ts, frame in vs.frames():
             res, ann = pipeline.process_frame(frame, fidx, ts, fps=vs.effective_fps)
+            for ex in res.expressions:
+                expr_backends[ex.backend_used] = expr_backends.get(ex.backend_used, 0) + 1
             if save_mp4 is not None:
                 if writer is None:
                     h, w = ann.shape[:2]
@@ -711,20 +736,20 @@ def _run_clip(clip: Path, save_mp4: Path | None = None):
                 kf.append((fidx, ts, res.threat_level.value, res.threat_score, ann.copy()))
     if writer is not None:
         writer.release()
-    return pd.DataFrame(rows), kf, incs
+    return pd.DataFrame(rows), kf, incs, expr_backends
 
 out_mp4 = ROOT / "outputs" / "notebook_demo_annotated.mp4"
-df_tl, keyframes, incidents = _run_clip(target_video, save_mp4=out_mp4)
-df_norm_tl, _, norm_incs = _run_clip(norm_video, save_mp4=None)
+df_tl, keyframes, incidents, abn_backends = _run_clip(target_video, save_mp4=out_mp4)
+df_norm_tl, _, norm_incs, norm_backends = _run_clip(norm_video, save_mp4=None)
 
-print(f"Abnormal Clip : {len(df_tl)} frames | Peak Threat={df_tl['threat_score'].max():.3f} | Incidents={len(incidents)}")
-print(f"Normal Clip   : {len(df_norm_tl)} frames | Peak Threat={df_norm_tl['threat_score'].max():.3f} | Incidents={len(norm_incs)}")
+print(f"Abnormal Clip : {len(df_tl)} frames | Peak Threat={df_tl['threat_score'].max():.3f} | Incidents={len(incidents)} | Expr Backends={abn_backends}")
+print(f"Normal Clip   : {len(df_norm_tl)} frames | Peak Threat={df_norm_tl['threat_score'].max():.3f} | Incidents={len(norm_incs)} | Expr Backends={norm_backends}")
 
 # Demonstrate Standalone Module Toggle (Movement-only mode)
 pipeline.set_module_enabled("weapon", False)
 pipeline.set_module_enabled("expression", False)
 pipeline.set_module_enabled("movement", True)
-df_mod_only, _, _ = _run_clip(target_video)
+df_mod_only, _, _, _ = _run_clip(target_video)
 pipeline.set_module_enabled("weapon", True)
 pipeline.set_module_enabled("expression", True)
 print(f"Standalone Movement-Only Toggle -> Peak={df_mod_only['threat_score'].max():.3f} | Weapon hits={int(df_mod_only['weapons_n'].sum())}")
@@ -858,7 +883,7 @@ plt.show()
 
 summary_df = pd.DataFrame([
     {"Module / Benchmark": "Module 1: Weapon (YOLOv8m, Zenodo 2,544 imgs)", "Primary Metric": f"mAP@50 = {weapon_eval['overall']['map50']*100:.2f}%", "Secondary Metric": f"P={weapon_eval['overall']['precision']*100:.2f}% / R={weapon_eval['overall']['recall']*100:.2f}%"},
-    {"Module / Benchmark": "Module 2: Expression (NLPCA-SVM, CK+ + RAF-DB 1,629)", "Primary Metric": f"Accuracy = {expr_eval['accuracy']*100:.2f}%", "Secondary Metric": f"Weighted F1 = {expr_eval['classification_report']['weighted avg']['f1-score']*100:.2f}% (vs Paper 1 CK+: 98.0%)"},
+    {"Module / Benchmark": "Module 2a: Expression (HSEmotion B2 + Probe, CK+ + RAF-DB 1,629)", "Primary Metric": f"Accuracy = {expr_eval['accuracy']*100:.2f}%", "Secondary Metric": f"Weighted F1 = {expr_eval['classification_report']['weighted avg']['f1-score']*100:.2f}% (vs prior NLPCA-SVM: 69.74%)"},
     {"Module / Benchmark": "Module 3: Movement (MCOV-F2 LR, SCFD 2,491 windows)", "Primary Metric": f"ROC-AUC = {move_eval['roc_auc']*100:.2f}%", "Secondary Metric": f"Acc = {move_eval['accuracy']*100:.2f}% (vs Paper 2 UCSD AUC: 67.8%)"},
     {"Module / Benchmark": f"Module 4: Combined Fusion (300 SCVD Clips @ {csum['threshold']:.2f})", "Primary Metric": f"Threat Recall = {csum['recall_threat']*100:.2f}% (FN={int(cm_c[1,0])})", "Secondary Metric": f"F1={csum['f1_threat']*100:.2f}% | FAR={csum['false_alarm_rate']*100:.2f}% | RD@EER={csum['rd_at_eer']*100:.2f}%"},
 ])

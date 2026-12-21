@@ -19,7 +19,7 @@ Standardized schemas (`src/core/schemas.py`) isolate inter-module communication:
 
 1. `TrackedPerson`: stores persistent `track_id`, `BBox`, detection confidence, `(17, 3)` `Keypoints`, extracted `face_bbox`, `face_crop`, and Boolean `face_quality_ok`.
 2. `WeaponDetection`: encapsulates class label (`gun`, `knife`, `blunt_object`, or `concealed_suspect`), confidence, finite-state `WeaponState`, `bbox`, linked `track_id`, `is_partial`, `concealed_cues`, and human-readable `reason`.
-3. `ExpressionResult`: captures `track_id`, dominant emotion, probability dictionary across six emotions, rolling `aggression_score`, rolling `distress_score`, and `quality_ok`.
+3. `ExpressionResult`: captures `track_id`, dominant emotion, probability dictionary across canonical emotions (`anger`, `contempt`, `disgust`, `fear`, `joy`, `neutral`, `sad`, `surprise`), rolling `aggression_score`, rolling `distress_score`, `quality_ok`, and `backend_used` (`hsemotion`, `emotic_context`, `nlpca_svm`, or `quality_gated`).
 4. `MovementResult`: holds `mcov_global_score`, `mcov_abnormal` flag, `3x4` `mcov_grid_scores`, `person_violence_scores`, `ViolenceEvent` records, and `FollowingEvent` records.
 5. `PipelineResult`: unifies frame index, timestamp, calibrated `ThreatLevel` (`NONE`, `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), continuous `threat_score`, module outputs, active textual reasons, and optional `IncidentEvent`.
 
@@ -29,7 +29,7 @@ Surveillance cameras rarely provide portrait-quality faces. Applying expression 
 
 1. **Pose-Guided Head Bounding:** When at least two upper-head keypoints (nose, left/right eyes, left/right ears at confidence $\ge 0.25$) are visible, the head span and centroid define a tight crop expanded dynamically to cover forehead and chin regions.
 2. **Cascade Fallback:** If pose head keypoints are absent on a person taller than 50 px, a classical boosted object detection cascade [@violarapid] scans the upper 34% of the person bounding box.
-3. **Three-Way Quality Gate:** A candidate `face_crop` receives `face_quality_ok = True` only if (a) its minimum spatial edge meets `face_min_size_px` (22 px), (b) its Laplacian variance sharpness equals or exceeds `face_blur_min_laplacian` (15.0), and (c) shoulder/nose geometry satisfies non-collapsed width (> 10 px between shoulder keypoints when detected). Faces failing any check bypass emotion inference and are explicitly labeled `quality_gated`.
+3. **Three-Way Quality Gate and Context Routing:** A candidate `face_crop` receives `face_quality_ok = True` only if (a) its minimum spatial edge meets `face_min_size_px` (22 px), (b) its Laplacian variance sharpness equals or exceeds `face_blur_min_laplacian` (15.0), and (c) shoulder/nose geometry satisfies non-collapsed width (> 10 px between shoulder keypoints when detected). Clear frontal faces route to the primary **HSEmotion** ONNX backend (`backend_used = "hsemotion"`), whereas persons failing any face check seamlessly route to the **EMOTIC** dual-stream body-plus-scene context fallback (`backend_used = "emotic_context"`) using `TrackedPerson.bbox` and full-frame context. If both face and context backends are disabled or a body box is too small (< 12 px), the track is marked `quality_gated`.
 
 ## End-to-End Execution Flow and Module Isolation
 
