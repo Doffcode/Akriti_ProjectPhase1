@@ -34,11 +34,23 @@ class ThreatFusionEngine:
         self.agg_thresh = float(ecfg.get("aggression_threshold", 0.55))
         self.distress_thresh = float(ecfg.get("distress_threshold", 0.55))
 
+        pcfg = fcfg.get("persistence", {})
+        self.persistence_enabled = bool(pcfg.get("enabled", True))
+        self.weapon_in_use_confirm_frames = int(pcfg.get("weapon_in_use_confirm_frames", 2))
+        self.high_conf_weapon_override = float(pcfg.get("high_conf_weapon_override", 0.75))
+        self.uncorroborated_weapon_cap = float(pcfg.get("uncorroborated_weapon_cap", 0.62))
+        self.corroboration_mcov_thresh = float(pcfg.get("corroboration_mcov_thresh", 0.55))
+        self.incident_confirm_frames = int(pcfg.get("incident_confirm_frames", 2))
+
         self.cooldown_sec = float(cfg.get("system", {}).get("alert_cooldown_seconds", 8.0))
         self._last_alert_ts: float = -1e9
+        self._weapon_in_use_streak: int = 0
+        self._elevated_streak: int = 0
 
     def reset(self) -> None:
         self._last_alert_ts = -1e9
+        self._weapon_in_use_streak = 0
+        self._elevated_streak = 0
 
     def evaluate(
         self,
@@ -55,6 +67,7 @@ class ThreatFusionEngine:
 
         # 1. Weapon severity
         weapon_score = 0.0
+        max_in_use_conf = 0.0
         has_visible_weapon = False
         has_in_use = False
         has_concealed_suspect = False
@@ -64,6 +77,7 @@ class ThreatFusionEngine:
             if w.state == WeaponState.WEAPON_IN_USE:
                 has_in_use = True
                 has_visible_weapon = True
+                max_in_use_conf = max(max_in_use_conf, float(w.conf))
                 weapon_score = max(weapon_score, 0.95)
                 categories.add("weapon_in_use")
                 reasons.append(f"WEAPON IN USE: {w.reason}")
@@ -135,16 +149,40 @@ class ThreatFusionEngine:
                 categories.add("facial_distress")
                 reasons.append(f"Person #{ex.track_id} distress/fear expression ({ex.distress_score:.2f})")
 
-        # 4. Cross-module escalation & weighted score
-        weighted = self.w_weapon * weapon_score + self.w_movement * movement_score + self.w_expression * expr_score
-        peak = max(weapon_score, movement_score)
+        # 4. Cross-module escalation, corroboration & temporal persistence
+        if has_in_use:
+            self._weapon_in_use_streak += 1
+        else:
+            self._weapon_in_use_streak = 0
+
+        motion_corroborated = has_violence or (mcov_signal >= self.corroboration_mcov_thresh)
+        agg_corroborated = bool(high_agg_tracks)
+        in_use_confirmed = (
+            (not self.persistence_enabled)
+            or (max_in_use_conf >= self.high_conf_weapon_override)
+            or (self._weapon_in_use_streak >= self.weapon_in_use_confirm_frames)
+            or motion_corroborated
+            or agg_corroborated
+        )
+
+        # Dampen isolated single-frame low-confidence weapon spikes to prevent 0.94 saturation
+        effective_weapon_score = weapon_score
+        if (
+            self.persistence_enabled
+            and has_in_use
+            and not in_use_confirmed
+        ):
+            effective_weapon_score = min(weapon_score, self.uncorroborated_weapon_cap)
+
+        weighted = self.w_weapon * effective_weapon_score + self.w_movement * movement_score + self.w_expression * expr_score
+        peak = max(effective_weapon_score, movement_score)
         score = max(weighted, peak * 0.92)
 
-        if has_in_use:
+        if has_in_use and in_use_confirmed:
             score = max(score, 0.94)
-        elif has_visible_weapon and (has_violence or bool(high_agg_tracks)):
+        elif has_visible_weapon and (has_violence or agg_corroborated):
             score = max(score, 0.88)
-        elif has_concealed_suspect and (has_following or has_violence or bool(high_agg_tracks)):
+        elif has_concealed_suspect and (has_following or has_violence or agg_corroborated):
             score = max(score, 0.72)
         elif has_following and (
             any(fe.follower_id in high_agg_tracks or fe.target_id in high_distress_tracks for fe in movement.following_events)
@@ -164,8 +202,19 @@ class ThreatFusionEngine:
         else:
             level = ThreatLevel.NONE
 
-        incident: IncidentEvent | None = None
         if level in (ThreatLevel.MEDIUM, ThreatLevel.HIGH, ThreatLevel.CRITICAL):
+            self._elevated_streak += 1
+        else:
+            self._elevated_streak = 0
+
+        incident_ready = (
+            (not self.persistence_enabled)
+            or (level == ThreatLevel.CRITICAL)
+            or (self._elevated_streak >= self.incident_confirm_frames)
+        )
+
+        incident: IncidentEvent | None = None
+        if level in (ThreatLevel.MEDIUM, ThreatLevel.HIGH, ThreatLevel.CRITICAL) and incident_ready:
             if (timestamp_sec - self._last_alert_ts) >= self.cooldown_sec:
                 self._last_alert_ts = timestamp_sec
                 incident = IncidentEvent(

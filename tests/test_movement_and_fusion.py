@@ -100,3 +100,44 @@ def test_threat_fusion_escalation_and_cooldown() -> None:
     )
     assert lvl3 in (ThreatLevel.HIGH, ThreatLevel.CRITICAL) and score3 >= 0.72
     assert inc3 is not None
+
+
+def test_fusion_persistence_dampens_single_frame_low_conf_weapon() -> None:
+    cfg = load_config()
+    fusion = ThreatFusionEngine(cfg)
+
+    low_w = WeaponDetection(label="knife", conf=0.20, state=WeaponState.WEAPON_IN_USE, track_id=9, reason="low-conf roi")
+
+    # Frame 1: single uncorroborated low-confidence weapon spike must NOT saturate to 0.94 CRITICAL
+    lvl1, s1, _, inc1 = fusion.evaluate(
+        frame_idx=1,
+        timestamp_sec=1.0,
+        weapons=[low_w],
+        expressions=[],
+        movement=MovementResult(mcov_global_score=0.20),
+    )
+    assert lvl1 != ThreatLevel.CRITICAL and s1 <= 0.65
+    assert inc1 is None
+
+    # Frame 2: consecutive persistent WEAPON_IN_USE escalates to CRITICAL and logs IncidentEvent
+    lvl2, s2, _, inc2 = fusion.evaluate(
+        frame_idx=2,
+        timestamp_sec=1.1,
+        weapons=[low_w],
+        expressions=[],
+        movement=MovementResult(mcov_global_score=0.20),
+    )
+    assert lvl2 == ThreatLevel.CRITICAL and s2 >= 0.90
+    assert inc2 is not None
+
+    # After reset, single low-conf weapon WITH motion corroboration escalates immediately
+    fusion.reset()
+    lvl3, s3, _, inc3 = fusion.evaluate(
+        frame_idx=10,
+        timestamp_sec=10.0,
+        weapons=[low_w],
+        expressions=[],
+        movement=MovementResult(mcov_global_score=0.72),
+    )
+    assert lvl3 == ThreatLevel.CRITICAL and s3 >= 0.90
+    assert inc3 is not None

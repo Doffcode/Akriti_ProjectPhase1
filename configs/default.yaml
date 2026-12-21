@@ -97,3 +97,10 @@ fusion:
     medium: 0.32
     high: 0.58
     critical: 0.78
+  persistence:
+    enabled: true
+    weapon_in_use_confirm_frames: 2 # require 2+ consecutive WEAPON_IN_USE frames unless corroborated or high-conf
+    high_conf_weapon_override: 0.75 # immediate CRITICAL override when overt weapon confidence >= 0.75
+    uncorroborated_weapon_cap: 0.62 # cap 1-frame uncorroborated low-conf weapon spikes below 0.94 saturation
+    corroboration_mcov_thresh: 0.55 # MCOV level considered corroborating motion anomaly
+    incident_confirm_frames: 2 # require 2+ consecutive MEDIUM+ frames before logging non-CRITICAL incidents

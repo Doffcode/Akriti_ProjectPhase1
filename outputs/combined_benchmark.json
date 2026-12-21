@@ -8,6 +8,8 @@
     "f1_threat": 0.6682,
     "false_alarm_rate": 0.9933,
     "roc_auc": 0.5962,
+    "top5_roc_auc": 0.6274,
+    "composite_roc_auc": 0.8035,
     "eer": 0.4067,
     "rd_at_eer": 0.9733,
     "confusion_matrix_labels": [
@@ -66,6 +68,76 @@
       "following_rate": 0.0,
       "expression_agg_rate": 0.1867,
       "expression_distress_rate": 0.0
+    },
+    "persistence_operating_points": {
+      "recall_priority_mcov075_or_viol4": {
+        "accuracy": 0.68,
+        "precision_threat": 0.6125,
+        "recall_threat": 0.98,
+        "f1_threat": 0.7538,
+        "false_alarm_rate": 0.62,
+        "confusion_matrix": [
+          [
+            57,
+            93
+          ],
+          [
+            3,
+            147
+          ]
+        ]
+      },
+      "high_recall_top5_085_and_mcov065": {
+        "accuracy": 0.7367,
+        "precision_threat": 0.6766,
+        "recall_threat": 0.9067,
+        "f1_threat": 0.7749,
+        "false_alarm_rate": 0.4333,
+        "confusion_matrix": [
+          [
+            85,
+            65
+          ],
+          [
+            14,
+            136
+          ]
+        ]
+      },
+      "balanced_mcov060_and_viol1": {
+        "accuracy": 0.75,
+        "precision_threat": 0.7273,
+        "recall_threat": 0.8,
+        "f1_threat": 0.7619,
+        "false_alarm_rate": 0.3,
+        "confusion_matrix": [
+          [
+            105,
+            45
+          ],
+          [
+            30,
+            120
+          ]
+        ]
+      },
+      "precision_balanced_mcov070_and_viol2": {
+        "accuracy": 0.7533,
+        "precision_threat": 0.7676,
+        "recall_threat": 0.7267,
+        "f1_threat": 0.7466,
+        "false_alarm_rate": 0.22,
+        "confusion_matrix": [
+          [
+            117,
+            33
+          ],
+          [
+            41,
+            109
+          ]
+        ]
+      }
     }
   },
   "clips": [

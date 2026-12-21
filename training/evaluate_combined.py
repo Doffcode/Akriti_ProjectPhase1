@@ -114,6 +114,29 @@ def compute_summary(records: list[dict[str, Any]], threshold: float = 0.40) -> d
             "expression_distress_rate": round(sum(1 for r in subset if r["distress_frames"] > 0) / n, 4),
         }
 
+    # Top-5 persistent score and multi-signal composite (reduces single-frame ROI weapon saturation)
+    y_top5 = np.array([float(r.get("top5_mean_score", r["peak_score"])) for r in records], dtype=np.float64)
+    y_mcov = np.array([float(r.get("mcov_peak", 0.0)) for r in records], dtype=np.float64)
+    y_viol = np.array([int(r.get("violence_frames", 0)) for r in records], dtype=np.float64)
+    y_comp = 0.30 * y_top5 + 0.40 * y_mcov + 0.30 * np.clip(y_viol / 8.0, 0.0, 1.0)
+
+    top5_auc = float(roc_auc_score(y_true, y_top5)) if len(np.unique(y_true)) == 2 else 0.0
+    comp_auc = float(roc_auc_score(y_true, y_comp)) if len(np.unique(y_true)) == 2 else 0.0
+
+    def _rule_metrics(mask: np.ndarray) -> dict[str, Any]:
+        yp = mask.astype(np.int64)
+        p_r, r_r, f_r, _ = precision_recall_fscore_support(y_true, yp, average="binary", pos_label=1, zero_division=0)
+        c_m = confusion_matrix(y_true, yp, labels=[0, 1]).tolist()
+        tn_r, fp_r, fn_r, tp_r = c_m[0][0], c_m[0][1], c_m[1][0], c_m[1][1]
+        return {
+            "accuracy": round(float(accuracy_score(y_true, yp)), 4),
+            "precision_threat": round(float(p_r), 4),
+            "recall_threat": round(float(r_r), 4),
+            "f1_threat": round(float(f_r), 4),
+            "false_alarm_rate": round(float(fp_r / max(1, tn_r + fp_r)), 4),
+            "confusion_matrix": c_m,
+        }
+
     return {
         "total_clips": len(records),
         "threshold": threshold,
@@ -123,6 +146,8 @@ def compute_summary(records: list[dict[str, Any]], threshold: float = 0.40) -> d
         "f1_threat": round(float(f1), 4),
         "false_alarm_rate": round(far, 4),
         "roc_auc": round(auc, 4),
+        "top5_roc_auc": round(top5_auc, 4),
+        "composite_roc_auc": round(comp_auc, 4),
         "eer": round(eer, 4),
         "rd_at_eer": round(rd_eer, 4),
         "confusion_matrix_labels": ["normal", "threat"],
@@ -130,6 +155,12 @@ def compute_summary(records: list[dict[str, Any]], threshold: float = 0.40) -> d
         "classification_report": report,
         "trigger_rates_normal": _rates([r for r in records if r["label"] == 0]),
         "trigger_rates_threat": _rates([r for r in records if r["label"] == 1]),
+        "persistence_operating_points": {
+            "recall_priority_mcov075_or_viol4": _rule_metrics((y_mcov >= 0.75) | (y_viol >= 4)),
+            "high_recall_top5_085_and_mcov065": _rule_metrics((y_top5 >= 0.85) & (y_mcov >= 0.65)),
+            "balanced_mcov060_and_viol1": _rule_metrics((y_mcov >= 0.60) & (y_viol >= 1)),
+            "precision_balanced_mcov070_and_viol2": _rule_metrics((y_mcov >= 0.70) & (y_viol >= 2)),
+        },
     }
 
 
