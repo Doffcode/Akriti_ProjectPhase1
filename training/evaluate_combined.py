@@ -37,6 +37,7 @@ def evaluate_clip(pipeline: SurveillancePipeline, clip_path: Path, target_fps: f
     following_hits = 0
     aggression_hits = 0
     distress_hits = 0
+    expr_backends: dict[str, int] = {}
     frames_processed = 0
 
     with VideoSource(str(clip_path), target_fps=target_fps, max_width=max_w) as vs:
@@ -55,9 +56,10 @@ def evaluate_clip(pipeline: SurveillancePipeline, clip_path: Path, target_fps: f
             if res.movement.following_events:
                 following_hits += 1
             for ex in res.expressions:
-                if ex.quality_ok and ex.aggression_score >= 0.55:
+                expr_backends[ex.backend_used] = expr_backends.get(ex.backend_used, 0) + 1
+                if ex.quality_ok and ex.aggression_score >= 0.42:
                     aggression_hits += 1
-                if ex.quality_ok and ex.distress_score >= 0.55:
+                if ex.quality_ok and ex.distress_score >= 0.42:
                     distress_hits += 1
             if res.incident:
                 categories.update(res.incident.categories)
@@ -75,6 +77,7 @@ def evaluate_clip(pipeline: SurveillancePipeline, clip_path: Path, target_fps: f
         "following_frames": following_hits,
         "aggression_frames": aggression_hits,
         "distress_frames": distress_hits,
+        "expr_backends": expr_backends,
         "categories": sorted(categories),
     }
 
@@ -137,6 +140,11 @@ def compute_summary(records: list[dict[str, Any]], threshold: float = 0.40) -> d
             "confusion_matrix": c_m,
         }
 
+    total_backends: dict[str, int] = {}
+    for r in records:
+        for bk, cnt in r.get("expr_backends", {}).items():
+            total_backends[bk] = total_backends.get(bk, 0) + int(cnt)
+
     return {
         "total_clips": len(records),
         "threshold": threshold,
@@ -155,6 +163,7 @@ def compute_summary(records: list[dict[str, Any]], threshold: float = 0.40) -> d
         "classification_report": report,
         "trigger_rates_normal": _rates([r for r in records if r["label"] == 0]),
         "trigger_rates_threat": _rates([r for r in records if r["label"] == 1]),
+        "expr_backend_counts": total_backends,
         "persistence_operating_points": {
             "recall_priority_mcov075_or_viol4": _rule_metrics((y_mcov >= 0.75) | (y_viol >= 4)),
             "high_recall_top5_085_and_mcov065": _rule_metrics((y_top5 >= 0.85) & (y_mcov >= 0.65)),
