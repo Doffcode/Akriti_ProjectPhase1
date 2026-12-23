@@ -50,11 +50,11 @@ To test on your own CCTV video, set `CUSTOM_VIDEO_PATH` in **Cell 1**.
    - Live `MOG2` GMM foreground + Weighted Lucas–Kanade Optical Flow + $8\\times 8$ `MCOV F2` Covariance Heatmap (Normal vs. Fight CCTV)
    - Held-out `SCFD` evaluation (`300` real CCTV clips): ROC Curve, PR Curve, Confusion Matrix, and Threshold Sweep (`threshold = 0.45`)
    - Live frame-by-frame `MCOV` anomaly curve comparison
-5. **Module 4 — Integrated Threat Fusion with BoT-SORT Re-ID & Low-False-Negative Calibration:**
-   - Runs `SurveillancePipeline` (`YOLOv8n-Pose` + **BoT-SORT Re-ID** + Weapon + Expression + Movement + `ThreatFusionEngine`) on real Abnormal & Normal CCTV clips (`medium=0.32`, `high=0.58`, `critical=0.78`)
-   - Demonstrates synchronized Multi-Modal Threat Timeline, Annotated Keyframes, and Standalone Module Toggling
-6. **Combined 300-Clip Benchmark & Paper Baseline Comparison:**
-   - Full `outputs/combined_benchmark.json` confusion matrix, Peak vs. Top-5 ROC curve, and per-module trigger rates targeting zero false negatives
+5. **Module 4 — Integrated Threat Fusion with BoT-SORT Re-ID & Persistence Gating:**
+   - Runs `SurveillancePipeline` (`YOLOv8n-Pose` + **BoT-SORT Re-ID** + Weapon + HSEmotion/EMOTIC + Movement + persistence-gated `ThreatFusionEngine`) on real Abnormal & Normal CCTV clips (`medium=0.32`, `high=0.58`, `critical=0.78`, `weapon_in_use_confirm_frames=2`, `incident_confirm_frames=2`)
+   - Demonstrates synchronized Multi-Modal Threat Timeline, Annotated Keyframes, live `hsemotion` vs. `emotic_context` routing counts, and Standalone Module Toggling
+6. **Refreshed Combined 300-Clip SCFD Benchmark & Persistence Analysis:**
+   - Full `outputs/combined_benchmark.json` confusion matrix, **Peak vs. Top-5 vs. Composite ROC curves**, per-module trigger rates, **`hsemotion` vs. `emotic_context` 300-clip routing chart (`20,164` person-frames)**, and multi-signal persistence operating points (`FAR` `99.33% → 22.00%–62.00%`)
 """
         ),
         code(
@@ -172,7 +172,7 @@ print(f"Tracker       : {cfg['core']['tracker_config']} (person_conf={cfg['core'
 print(f"Weapon Wts    : {(ROOT / 'weights/weapon_indian_yolov8.pt').exists()} (conf={w_cfg['conf_threshold']}, roi={w_cfg['partial_occlusion_conf']})")
 print(f"Expression    : backend={e_cfg['backend']} ({e_cfg.get('model_name')}) | probe={(ROOT / e_cfg.get('calibration_path', '')).exists()} | emotic_fb={(ROOT / e_cfg.get('emotic_fallback', {}).get('weights_path', '')).exists()}")
 print(f"Movement      : {(ROOT / 'weights/movement_mcov_lr.joblib').exists()} (mcov_thresh={m_cfg['mcov_anomaly_threshold']})")
-print(f"Fusion Thresh : MEDIUM={fusion_th['medium']}, HIGH={fusion_th['high']}, CRITICAL={fusion_th['critical']}")
+print(f"Fusion Thresh : MEDIUM={fusion_th['medium']}, HIGH={fusion_th['high']}, CRITICAL={fusion_th['critical']} | persistence={cfg['fusion'].get('persistence', {}).get('enabled', False)}")
 """
         ),
         md(
@@ -742,8 +742,8 @@ out_mp4 = ROOT / "outputs" / "notebook_demo_annotated.mp4"
 df_tl, keyframes, incidents, abn_backends = _run_clip(target_video, save_mp4=out_mp4)
 df_norm_tl, _, norm_incs, norm_backends = _run_clip(norm_video, save_mp4=None)
 
-print(f"Abnormal Clip : {len(df_tl)} frames | Peak Threat={df_tl['threat_score'].max():.3f} | Incidents={len(incidents)} | Expr Backends={abn_backends}")
-print(f"Normal Clip   : {len(df_norm_tl)} frames | Peak Threat={df_norm_tl['threat_score'].max():.3f} | Incidents={len(norm_incs)} | Expr Backends={norm_backends}")
+print(f"Abnormal Clip : {len(df_tl)} frames | Mean={df_tl['threat_score'].mean():.3f} | Top5={df_tl['threat_score'].nlargest(5).mean():.3f} | Peak={df_tl['threat_score'].max():.3f} | Incidents={len(incidents)} | Expr Backends={abn_backends}")
+print(f"Normal Clip   : {len(df_norm_tl)} frames | Mean={df_norm_tl['threat_score'].mean():.3f} | Top5={df_norm_tl['threat_score'].nlargest(5).mean():.3f} | Peak={df_norm_tl['threat_score'].max():.3f} | Incidents={len(norm_incs)} | Expr Backends={norm_backends}")
 
 # Demonstrate Standalone Module Toggle (Movement-only mode)
 pipeline.set_module_enabled("weapon", False)
@@ -812,14 +812,14 @@ else:
         ),
         md(
             """
-## Section 6 — Combined 300-Clip End-to-End Benchmark & Paper Baseline Comparison
+## Section 6 — Refreshed Combined 300-Clip SCFD Benchmark & Persistence Analysis
 
-Aggregates end-to-end `SurveillancePipeline` performance across **300 real SCVD CCTV clips** (`150` normal, `150` threat) from `outputs/combined_benchmark.json` using **BoT-SORT Re-ID** and the low-false-negative threshold (`0.32`), plus a side-by-side comparison against Paper 1 [@Reddy et al., 2019] and Paper 2 [@Kumaran & Reddy, 2021].
+Aggregates the fresh video-by-video `SurveillancePipeline` run across **all 300 real SCFD CCTV clips** (`150` `noFight`, `150` `fight` from `seymanurakti/fight-detection-surv-dataset`; `outputs/combined_benchmark.json`) using **BoT-SORT Re-ID**, **HSEmotion (`enet_b2_8` + probe) + EMOTIC body/scene fallback**, and **persistence-gated `ThreatFusionEngine`**. Shows exact module routing coverage (`20,164` person-frames), Peak vs. Top-5 vs. Composite ROC curves, and multi-signal persistence operating points suppressing normal-clip false alarms.
 """
         ),
         code(
             """
-# === CELL 15: Graph 13 — Combined 300-Clip Benchmark & Baseline Comparison ===
+# === CELL 15: Graph 13 — Refreshed 300-Clip SCFD Benchmark & ROC Curves ===
 from sklearn.metrics import roc_auc_score, roc_curve
 
 comb_path = ROOT / "outputs" / "combined_benchmark.json"
@@ -844,21 +844,27 @@ sns.heatmap(
     ax=axes[0],
 )
 axes[0].set_title(
-    f"300-Clip Confusion Matrix (@{csum['threshold']:.2f})\\n"
+    f"300-Clip SCFD Matrix (@{csum['threshold']:.2f})\\n"
     f"Threat Recall={csum['recall_threat']*100:.2f}% | FN={int(cm_c[1,0])}"
 )
 
-# 13B: Peak vs Top-5 Persistent Frame ROC
+# 13B: Peak vs Top-5 Persistent vs Multi-Signal Composite ROC
 yt = np.array([c["label"] for c in cclips], dtype=np.int64)
 ys_peak = np.array([c["peak_score"] for c in cclips], dtype=np.float64)
 ys_top5 = np.array([c.get("top5_mean_score", c["peak_score"]) for c in cclips], dtype=np.float64)
+ys_mcov = np.array([c.get("mcov_peak", 0.0) for c in cclips], dtype=np.float64)
+ys_viol = np.array([c.get("violence_frames", 0) for c in cclips], dtype=np.float64)
+ys_comp = 0.30 * ys_top5 + 0.40 * ys_mcov + 0.30 * np.clip(ys_viol / 8.0, 0.0, 1.0)
+
 fpr_p, tpr_p, _ = roc_curve(yt, ys_peak)
 fpr_5, tpr_5, _ = roc_curve(yt, ys_top5)
-axes[1].plot(fpr_p, tpr_p, lw=2, label=f"Peak Frame (AUC={csum['roc_auc']:.4f})")
-axes[1].plot(fpr_5, tpr_5, lw=2.3, label=f"Top-5 Mean (AUC={roc_auc_score(yt, ys_top5):.4f})")
+fpr_c, tpr_c, _ = roc_curve(yt, ys_comp)
+axes[1].plot(fpr_p, tpr_p, lw=1.8, label=f"Peak Frame (AUC={csum['roc_auc']:.4f})")
+axes[1].plot(fpr_5, tpr_5, lw=2.0, label=f"Top-5 Mean (AUC={roc_auc_score(yt, ys_top5):.4f})")
+axes[1].plot(fpr_c, tpr_c, lw=2.6, color="#16a34a", label=f"Composite (AUC={roc_auc_score(yt, ys_comp):.4f})")
 axes[1].plot([0, 1], [0, 1], "k--", alpha=0.4)
-axes[1].scatter([csum["eer"]], [csum["rd_at_eer"]], color="red", zorder=5, label=f"EER={csum['eer']*100:.2f}% | RD={csum['rd_at_eer']*100:.1f}%")
-axes[1].set_title("Combined Pipeline ROC Curve")
+axes[1].scatter([csum["eer"]], [csum["rd_at_eer"]], color="red", zorder=5, label=f"Peak EER={csum['eer']*100:.2f}%")
+axes[1].set_title("Combined Pipeline ROC Curves (300 SCFD Clips)")
 axes[1].set_xlabel("False Positive Rate")
 axes[1].set_ylabel("True Positive Rate")
 axes[1].legend(loc="lower right", fontsize=8)
@@ -867,12 +873,12 @@ axes[1].legend(loc="lower right", fontsize=8)
 tn_r = csum["trigger_rates_normal"]
 tt_r = csum["trigger_rates_threat"]
 rkeys = ["weapon_any_rate", "mcov_high_rate", "pose_violence_rate", "expression_agg_rate", "following_rate"]
-rlabels = ["Weapon", "MCOV", "Pose Viol.", "Expr Agg.", "Following"]
+rlabels = ["Weapon", "MCOV", "Pose Viol.", "Expr Agg.\\n(@0.42)", "Following"]
 rx = np.arange(len(rkeys))
 axes[2].bar(rx - 0.18, [tn_r[k] * 100 for k in rkeys], 0.35, label="Normal Clips", color="#60a5fa")
 axes[2].bar(rx + 0.18, [tt_r[k] * 100 for k in rkeys], 0.35, label="Threat Clips", color="#ef4444")
 axes[2].set_xticks(rx)
-axes[2].set_xticklabels(rlabels, rotation=20, ha="right")
+axes[2].set_xticklabels(rlabels, rotation=15, ha="right")
 axes[2].set_ylabel("Clips Triggered (%)")
 axes[2].set_ylim(0, 112)
 axes[2].set_title("Module Trigger Breakdown (Normal vs. Threat)")
@@ -880,14 +886,87 @@ axes[2].legend(fontsize=8)
 
 plt.tight_layout()
 plt.show()
+"""
+        ),
+        code(
+            """
+# === CELL 16: Graph 14 — Module 2 Fallback Routing & Multi-Signal Persistence Operating Points ===
+fig, axes = plt.subplots(1, 2, figsize=(15, 4.6))
 
-summary_df = pd.DataFrame([
+# 14A: 300-Clip Module 2 Backend Routing Coverage
+b_cnt = csum.get("expr_backend_counts", {})
+if b_cnt:
+    b_labels = list(b_cnt.keys())
+    b_vals = [b_cnt[k] for k in b_labels]
+    total_pf = sum(b_vals)
+    b_cols = ["#2563eb" if k == "hsemotion" else "#7c3aed" for k in b_labels]
+    bars = axes[0].bar(b_labels, b_vals, color=b_cols, width=0.55)
+    for bar, v in zip(bars, b_vals):
+        axes[0].text(bar.get_x() + bar.get_width() / 2, v + total_pf * 0.015, f"{v:,}\\n({v/total_pf*100:.1f}%)", ha="center", fontweight="bold", fontsize=9.5)
+    axes[0].set_ylim(0, max(b_vals) * 1.22)
+    axes[0].set_ylabel("Person-Frames Scored")
+    axes[0].set_title(f"Module 2 Affect Routing Across 300 SCFD Clips\\n(Total = {total_pf:,} person-frames, 0 blind drops)")
+else:
+    axes[0].text(0.5, 0.5, "No expr_backend_counts in JSON", ha="center", va="center")
+
+# 14B: Multi-Signal Persistence Operating Points (Recall vs FAR vs F1)
+pop = csum.get("persistence_operating_points", {})
+op_rows = [
+    ("peak >= 0.32", csum["accuracy"], csum["precision_threat"], csum["recall_threat"], csum["f1_threat"], csum["false_alarm_rate"]),
+]
+for k, short in [
+    ("recall_priority_mcov075_or_viol4", "mcov>=0.75\\n| viol>=4"),
+    ("high_recall_top5_085_and_mcov065", "top5>=0.85\\n& mcov>=0.65"),
+    ("balanced_mcov060_and_viol1", "mcov>=0.60\\n& viol>=1"),
+    ("precision_balanced_mcov070_and_viol2", "mcov>=0.70\\n& viol>=2"),
+]:
+    if k in pop:
+        m = pop[k]
+        op_rows.append((short, m["accuracy"], m["precision_threat"], m["recall_threat"], m["f1_threat"], m["false_alarm_rate"]))
+
+x_op = np.arange(len(op_rows))
+w_op = 0.25
+axes[1].bar(x_op - w_op, [r[3] * 100 for r in op_rows], w_op, label="Threat Recall (%)", color="#16a34a")
+axes[1].bar(x_op, [r[4] * 100 for r in op_rows], w_op, label="Threat F1 (%)", color="#2563eb")
+axes[1].bar(x_op + w_op, [r[5] * 100 for r in op_rows], w_op, label="False Alarm Rate (%)", color="#ef4444")
+axes[1].set_xticks(x_op)
+axes[1].set_xticklabels([r[0] for r in op_rows], fontsize=8)
+axes[1].set_ylim(0, 112)
+axes[1].set_ylabel("Percentage (%)")
+axes[1].set_title("Persistence Rules: Recall vs. F1 vs. FAR (300 SCFD Clips)")
+axes[1].legend(fontsize=8)
+
+plt.tight_layout()
+plt.show()
+
+# Master Summary Table across all modules (standalone + combined)
+emotic_path = ASSETS / "emotic_eval.json"
+em_row = {}
+if emotic_path.exists():
+    em_eval = json.loads(emotic_path.read_text())
+    tm = em_eval["test_metrics"]
+    em_row = {
+        "Module / Benchmark": "Module 2B: EMOTIC Context Fallback (5,368 test persons)",
+        "Primary Metric": f"mAP-26 = {tm['mean_ap_26']*100:.2f}%",
+        "Secondary Metric": f"Agg AUC={tm['surveillance_groups']['aggression_roc_auc']:.4f} | VAD MAE={tm['vad_mae']['mean']:.4f}",
+    }
+
+rows_summary = [
     {"Module / Benchmark": "Module 1: Weapon (YOLOv8m, Zenodo 2,544 imgs)", "Primary Metric": f"mAP@50 = {weapon_eval['overall']['map50']*100:.2f}%", "Secondary Metric": f"P={weapon_eval['overall']['precision']*100:.2f}% / R={weapon_eval['overall']['recall']*100:.2f}%"},
-    {"Module / Benchmark": "Module 2a: Expression (HSEmotion B2 + Probe, CK+ + RAF-DB 1,629)", "Primary Metric": f"Accuracy = {expr_eval['accuracy']*100:.2f}%", "Secondary Metric": f"Weighted F1 = {expr_eval['classification_report']['weighted avg']['f1-score']*100:.2f}% (vs prior NLPCA-SVM: 69.74%)"},
-    {"Module / Benchmark": "Module 3: Movement (MCOV-F2 LR, SCFD 2,491 windows)", "Primary Metric": f"ROC-AUC = {move_eval['roc_auc']*100:.2f}%", "Secondary Metric": f"Acc = {move_eval['accuracy']*100:.2f}% (vs Paper 2 UCSD AUC: 67.8%)"},
-    {"Module / Benchmark": f"Module 4: Combined Fusion (300 SCVD Clips @ {csum['threshold']:.2f})", "Primary Metric": f"Threat Recall = {csum['recall_threat']*100:.2f}% (FN={int(cm_c[1,0])})", "Secondary Metric": f"F1={csum['f1_threat']*100:.2f}% | FAR={csum['false_alarm_rate']*100:.2f}% | RD@EER={csum['rd_at_eer']*100:.2f}%"},
+    {"Module / Benchmark": "Module 2A: HSEmotion B2 + Probe (CK+ + RAF-DB 1,629)", "Primary Metric": f"Accuracy = {expr_eval['accuracy']*100:.2f}%", "Secondary Metric": f"Macro F1={expr_eval['classification_report']['macro avg']['f1-score']*100:.2f}% (vs NLPCA-SVM: 69.74%)"},
+]
+if em_row:
+    rows_summary.append(em_row)
+rows_summary.extend([
+    {"Module / Benchmark": "Module 3: Movement (MCOV-F2 LR, SCFD 2,491 windows)", "Primary Metric": f"ROC-AUC = {move_eval['roc_auc']*100:.2f}%", "Secondary Metric": f"Acc={move_eval['accuracy']*100:.2f}% (vs Paper 2 UCSD AUC: 67.8%)"},
+    {"Module / Benchmark": f"Module 4: Combined Fusion (300 SCFD Clips @ {csum['threshold']:.2f})", "Primary Metric": f"Recall={csum['recall_threat']*100:.2f}% (FN={int(cm_c[1,0])})", "Secondary Metric": f"Peak AUC={csum['roc_auc']:.4f} | Top5={csum.get('top5_roc_auc', 0):.4f} | Comp={csum.get('composite_roc_auc', 0):.4f}"},
 ])
-display(summary_df)
+display(pd.DataFrame(rows_summary))
+
+display(pd.DataFrame([
+    {"Rule": r[0].replace("\\n", " "), "Acc (%)": f"{r[1]*100:.2f}", "Prec (%)": f"{r[2]*100:.2f}", "Recall (%)": f"{r[3]*100:.2f}", "F1 (%)": f"{r[4]*100:.2f}", "FAR (%)": f"{r[5]*100:.2f}"}
+    for r in op_rows
+]))
 """
         ),
     ]
