@@ -24,10 +24,10 @@
         <label><input type="checkbox" id="mod-movement" checked /> Body Movement & Following (Paper 2: MCOV-LR + Pose + Stalking)</label>
       </div>
 
-      <h2>2. Video Upload Analysis</h2>
+      <h2>2. Image / Video Upload Analysis</h2>
       <form id="upload-form">
-        <input type="file" id="video-file" accept="video/*" required />
-        <button type="submit">Analyze CCTV Clip</button>
+        <input type="file" id="video-file" accept="image/*,video/*" required />
+        <button type="submit" id="btn-analyze">Analyze Image / CCTV Clip</button>
       </form>
       <div id="upload-status"></div>
 
@@ -47,6 +47,7 @@
         <div id="empty-placeholder">Upload a CCTV clip or start a live stream to inspect detections.</div>
       </div>
       <div id="live-summary" class="summary-bar"></div>
+      <div id="detection-details" class="details-box" hidden></div>
     </section>
 
     <section class="card incidents">

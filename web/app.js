@@ -62,26 +62,79 @@ async function refreshIncidents() {
 
 document.getElementById("btn-refresh-incidents").addEventListener("click", refreshIncidents);
 
+const detailsBox = document.getElementById("detection-details");
+
+function renderDetails(data) {
+  let focus = null;
+  if (data.timeline && data.timeline.length) {
+    focus = data.timeline.reduce((best, cur) => ((cur.threat_score || 0) >= (best.threat_score || 0) ? cur : best), data.timeline[0]);
+  }
+  const parts = [];
+  parts.push(`<strong>Result:</strong> <span class="lvl-${data.peak_threat_level}">${data.peak_threat_level}</span> (score <strong>${data.peak_threat_score}</strong>) · Media: ${data.media_type || "video"} · Incidents: ${data.incidents.length}`);
+  if (focus) {
+    if (data.media_type === "video") {
+      parts.push(`<strong>Peak Frame:</strong> #${focus.frame_idx} (t=${focus.timestamp_sec}s · score=${focus.threat_score})`);
+    }
+    if (focus.weapons && focus.weapons.length) {
+      parts.push(`<strong>Weapons (${focus.weapons.length}):</strong> ` + focus.weapons.map((w) => `${w.state}:${w.label} (${w.conf})`).join(", "));
+    }
+    if (focus.expressions && focus.expressions.length) {
+      parts.push(`<strong>Affect (${focus.expressions.length}):</strong> ` + focus.expressions.map((ex) => `ID:${ex.track_id} [${ex.backend_used}] ${ex.emotion} (agg=${ex.aggression_score}, dist=${ex.distress_score})`).join(" | "));
+    }
+    if (focus.movement) {
+      parts.push(`<strong>Movement:</strong> MCOV=${focus.movement.mcov_global_score} (abnormal=${focus.movement.mcov_abnormal}) · Violence=${(focus.movement.violence_events || []).length} · Following=${(focus.movement.following_events || []).length}`);
+    }
+    if (focus.active_reasons && focus.active_reasons.length) {
+      parts.push(`<strong>Reasons:</strong> ${focus.active_reasons.slice(0, 5).join(" ; ")}`);
+    }
+  }
+  detailsBox.innerHTML = parts.map((p) => `<div style="margin:4px 0">${p}</div>`).join("");
+  detailsBox.hidden = false;
+}
+
 document.getElementById("upload-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const fileInput = document.getElementById("video-file");
   if (!fileInput.files.length) return;
-  uploadStatus.textContent = "Analyzing CCTV footage...";
+  const f = fileInput.files[0];
+  uploadStatus.textContent = `Processing ${f.name} (running enabled modules)...`;
+  const btn = document.getElementById("btn-analyze");
+  btn.disabled = true;
   const fd = new FormData();
-  fd.append("file", fileInput.files[0]);
+  fd.append("file", f);
   fd.append("weapon_enabled", modWeapon.checked);
   fd.append("expression_enabled", modExpr.checked);
   fd.append("movement_enabled", modMove.checked);
 
-  const r = await fetch("/api/analyze/upload", { method: "POST", body: fd });
-  const data = await r.json();
-  uploadStatus.textContent = `Done · Peak Threat: ${data.peak_threat_level} (${data.peak_threat_score}) · Incidents: ${data.incidents.length}`;
-  placeholder.hidden = true;
-  liveImg.hidden = true;
-  resVideo.hidden = false;
-  resVideo.src = data.annotated_video_url;
-  summaryBar.textContent = `Peak Threat: ${data.peak_threat_level} (${data.peak_threat_score})`;
-  refreshIncidents();
+  try {
+    const r = await fetch("/api/analyze/upload", { method: "POST", body: fd });
+    const data = await r.json();
+    if (!r.ok) {
+      uploadStatus.textContent = `Error: ${data.detail || r.statusText}`;
+      return;
+    }
+    uploadStatus.textContent = `Done · ${f.name} · Peak: ${data.peak_threat_level} (${data.peak_threat_score}) · Incidents: ${data.incidents.length}`;
+    placeholder.hidden = true;
+    if (data.media_type === "image" && data.annotated_image_url) {
+      resVideo.hidden = true;
+      resVideo.pause();
+      liveImg.hidden = false;
+      liveImg.src = data.annotated_image_url + "?t=" + Date.now();
+    } else if (data.annotated_video_url) {
+      liveImg.hidden = true;
+      resVideo.hidden = false;
+      resVideo.src = data.annotated_video_url + "?t=" + Date.now();
+      resVideo.muted = true;
+      resVideo.loop = true;
+      resVideo.load();
+      resVideo.play().catch(() => {});
+    }
+    summaryBar.textContent = `File: ${f.name} | Peak Threat: ${data.peak_threat_level} (${data.peak_threat_score}) | Frames logged: ${(data.timeline || []).length}`;
+    renderDetails(data);
+    refreshIncidents();
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 document.getElementById("btn-start-stream").addEventListener("click", () => {
