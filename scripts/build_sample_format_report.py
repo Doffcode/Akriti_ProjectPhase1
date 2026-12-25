@@ -459,6 +459,8 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     m_eval = json.loads((ROOT / "demo_assets" / "movement_eval.json").read_text(encoding="utf-8"))
     c_data = json.loads((ROOT / "outputs" / "combined_benchmark.json").read_text(encoding="utf-8"))
     c_sum = c_data["summary"]
+    meta_cv = json.loads((ROOT / "outputs" / "fusion_meta_blend_cv.json").read_text(encoding="utf-8"))
+    m_ops = meta_cv["operating_points"]
     refs = parse_bib_entries(REFS_BIB)
     ref_idx = {r["key"]: i + 1 for i, r in enumerate(refs)}
 
@@ -579,7 +581,7 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     add_unnumbered_heading(doc, "ABSTRACT")
     add_p(
         doc,
-        "Automated Closed-Circuit Television (CCTV) surveillance in Indian public and institutional spaces faces conditions that generic object detectors rarely address: dense pedestrian occlusion, non-firearm street weapons such as wooden lathis, sticks, and iron rods, low-resolution optics, and the need to detect threatening intent before physical harm escalates. This project presents **An Intelligent Threat Detection Framework for Smart Surveillance**, a modular, strictly real-data-trained multi-modal system built on a shared YOLOv8n-Pose and BoT-SORT appearance Re-Identification (Re-ID) tracking backbone feeding four integrated analytical modules. All models and evaluation benchmarks follow a strict zero-synthetic-data policy, disabling generative imagery and compositing augmentations such as mosaic, mixup, and copy-paste during training, validation, and testing.",
+        "In crowded public and institutional spaces in India, Closed-Circuit Television (CCTV) footage can show people partly hidden by others, faces with limited detail, and weapons such as guns, knives, lathis, sticks and iron rods. The project, **An Intelligent Threat Detection Framework for Smart Surveillance**, uses YOLOv8n-Pose and BoT-SORT appearance Re-Identification (Re-ID) to track people across video frames. Three modules analyse weapons, facial expressions and movement, and a fourth combines their outputs to estimate the threat level. The project uses real datasets for training and evaluation, with mosaic, mixup and copy-paste disabled during weapon detector training.",
         size=12,
         space_after=8,
         line_spacing=1.25,
@@ -593,7 +595,7 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     )
     add_p(
         doc,
-        f"On held-out real benchmarks, Module 1 achieves **{w_eval['overall']['map50']*100:.2f}% mAP@50** across 2,544 Zenodo weapon images; Module 2A reaches **{e_eval['accuracy']*100:.2f}% accuracy** (macro F1 {e_eval['classification_report']['macro avg']['f1-score']*100:.2f}%, anger recall {e_eval['classification_report']['anger']['recall']*100:.2f}%) on 1,629 real CK+ and RAF-DB faces (+17.49 percentage points over the prior 69.74% NLPCA-SVM baseline) and 85.95% on the full 15,339-image RAF-DB benchmark; Module 2B attains **{em_eval['test_metrics']['mean_ap_26']*100:.2f}% mAP-26** and **{em_eval['test_metrics']['surveillance_groups']['aggression_roc_auc']:.4f} aggression ROC-AUC** across 5,368 held-out EMOTIC person instances without visible faces; and Module 3 achieves **{m_eval['roc_auc']*100:.2f}% ROC-AUC** across 2,491 SCFD surveillance windows. Full video-by-video end-to-end inference across 300 real SCFD CCTV clips scores 20,164 person-frames (13,764 hsemotion and 6,400 emotic_context), achieving **100.00% threat recall** (zero false negatives) at threshold 0.32 and **80.29% composite ROC-AUC** under multi-signal persistence rules that reduce false alarm rate to 22.00%\u201362.00%.",
+        f"On held-out real benchmarks, Module 1 achieves **{w_eval['overall']['map50']*100:.2f}% mAP@50** across 2,544 Zenodo weapon images; Module 2A reaches **{e_eval['accuracy']*100:.2f}% accuracy** (macro F1 {e_eval['classification_report']['macro avg']['f1-score']*100:.2f}%, anger recall {e_eval['classification_report']['anger']['recall']*100:.2f}%) on 1,629 real CK+ and RAF-DB faces (+17.49 percentage points over the prior 69.74% NLPCA-SVM baseline) and 85.95% on the full 15,339-image RAF-DB benchmark; Module 2B attains **{em_eval['test_metrics']['mean_ap_26']*100:.2f}% mAP-26** and **{em_eval['test_metrics']['surveillance_groups']['aggression_roc_auc']:.4f} aggression ROC-AUC** across 5,368 held-out EMOTIC person instances without visible faces; and Module 3 achieves **{m_eval['roc_auc']*100:.2f}% ROC-AUC** across 2,491 SCFD surveillance windows. Full video-by-video end-to-end inference across 300 real SCFD CCTV clips scores 20,164 person-frames (13,764 hsemotion and 6,400 emotic_context), achieving **100.00% threat recall** (zero false negatives) at threshold 0.32 and **80.29% composite ROC-AUC** under multi-signal persistence rules. Adding a calibrated temporal **ClipMetaGate** (Blend of LogReg, SVM-RBF, ExtraTrees, and GradBoost over 106 temporal, confidence, and flow-burstiness features, with standalone weights unchanged so weapon mAP@50 stays 86.28%) raises 5-fold out-of-fold **ROC-AUC to {meta_cv['oof_roc_auc']*100:.2f}%**, lifting zero-FN accuracy from 50.33% to **{m_ops['zero_fn']['acc']*100:.2f}%** (FAR {m_ops['zero_fn']['far']*100:.2f}%) and reaching **{m_ops['balanced_90']['acc']*100:.2f}% accuracy** at {m_ops['balanced_90']['rec']*100:.2f}% recall.",
         size=12,
         space_after=10,
         line_spacing=1.25,
@@ -925,7 +927,7 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     add_section_heading(doc, "4.5 Module 4: Fusion engine and persistence")
     add_p(
         doc,
-        "ThreatFusionEngine combines module severities using weights 0.45 (weapon), 0.35 (movement), and 0.20 (expression) with peak preservation: S_base = max(0.45*S_W + 0.35*S_M + 0.20*S_E, 0.92*max(S_W, S_M)). Cross-module overrides escalate visible weapon + violence/aggression (>= 0.88), following + aggression/distress (>= 0.74), and concealed carry + violence/following/aggression (>= 0.72). To suppress isolated single-frame ROI weapon spikes, fusion.persistence enforces weapon_in_use_confirm_frames = 2, high_conf_weapon_override = 0.75, uncorroborated_weapon_cap = 0.62, corroboration_mcov_thresh = 0.55, and incident_confirm_frames = 2 (Figure 3). Scores map to LOW (>= 0.18), MEDIUM (>= 0.32), HIGH (>= 0.58), and CRITICAL (>= 0.78), with an 8.0 s alert cooldown governing EvidenceStore persistence.",
+        "ThreatFusionEngine combines module severities using weights 0.45 (weapon), 0.35 (movement), and 0.20 (expression) with peak preservation: S_base = max(0.45*S_W + 0.35*S_M + 0.20*S_E, 0.92*max(S_W, S_M)). Cross-module overrides escalate visible weapon + violence/aggression (>= 0.88), following + aggression/distress (>= 0.74), and concealed carry + violence/following/aggression (>= 0.72). To suppress isolated single-frame ROI weapon spikes, fusion.persistence enforces weapon_in_use_confirm_frames = 2, high_conf_weapon_override = 0.75, uncorroborated_weapon_cap = 0.62, corroboration_mcov_thresh = 0.55, and incident_confirm_frames = 2 (Figure 3). For clip-level verification without altering any standalone module weight, ClipMetaGate (src/fusion/meta_gate.py; weights/fusion_meta_gate.joblib) scores an equal blend of regularized LogisticRegression, calibrated SVM-RBF, ExtraTrees, and GradientBoosting over 106 temporal, confidence, and optical-flow burstiness features (excluding resolution/length metadata) with selectable zero_fn, high_recall_98, high_recall_96, and balanced_90 operating thresholds. Scores map to LOW (>= 0.18), MEDIUM (>= 0.32), HIGH (>= 0.58), and CRITICAL (>= 0.78), with an 8.0 s alert cooldown governing EvidenceStore persistence.",
         size=12,
     )
     add_figure(
@@ -998,14 +1000,14 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     add_section_heading(doc, "5.5 Verification and unit test suite")
     add_p(
         doc,
-        "Sixteen deterministic unit and API tests in tests/ pass under pytest in 3.44 s: test_api.py checks health payloads (verifying backend == hsemotion) and module toggling; test_core.py checks YAML overrides, BBox IoU, and Keypoints filtering; test_paper_features.py verifies Haar/Gabor/MCOV dimensions, HSEmotion and EMOTIC risk mapping, and clear-face vs. EMOTIC fallback routing; test_weapon_logic.py verifies Indian weapon label normalization, NMS, wrist linking, and asymmetric gait checks; and test_movement_and_fusion.py validates sustained following, sudden falls, CRITICAL escalation, cooldown suppression, and single-frame low-confidence weapon dampening.",
+        "Seventeen deterministic unit and API tests in tests/ pass under pytest in 3.46 s: test_api.py checks health payloads (verifying backend == hsemotion) and module toggling; test_core.py checks YAML overrides, BBox IoU, and Keypoints filtering; test_paper_features.py verifies Haar/Gabor/MCOV dimensions, HSEmotion and EMOTIC risk mapping, and clear-face vs. EMOTIC fallback routing; test_weapon_logic.py verifies Indian weapon label normalization, NMS, wrist linking, and asymmetric gait checks; and test_movement_and_fusion.py validates sustained following, sudden falls, CRITICAL escalation, cooldown suppression, single-frame low-confidence weapon dampening, and ClipMetaGate separation of calm versus violent feature vectors.",
         size=12,
     )
 
     add_center_subheading(doc, "Chapter Summary")
     add_p(
         doc,
-        "This chapter documented real-world dataset preparation, reproducible training settings, BoT-SORT tracking configuration, web/CLI deployment, and 16 passing automated tests. Chapter 6 defines the evaluation protocols and benchmark setup.",
+        "This chapter documented real-world dataset preparation, reproducible training settings, BoT-SORT tracking configuration, web/CLI deployment, and 17 passing automated tests. Chapter 6 defines the evaluation protocols and benchmark setup.",
         size=12,
     )
 
@@ -1190,7 +1192,7 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     add_section_heading(doc, "7.5 Module 4: Combined 300-clip results")
     add_p(
         doc,
-        f"Table 7.5 summarizes the fresh end-to-end video-by-video re-evaluation across all 300 real SCFD clips using the upgraded HSEmotion + EMOTIC Module 2 and persistence-gated ThreatFusionEngine. Module 2 scored 20,164 person-frames in total: **{c_sum['expr_backend_counts'].get('hsemotion', 0):,} clear faces via hsemotion** and **{c_sum['expr_backend_counts'].get('emotic_context', 0):,} blurred/turned-away detections via emotic_context** (rescuing 31.74% of tracked detections from face-gate drops). Table 7.6 lists the multi-signal persistence operating points suppressing false alarms.",
+        f"Table 7.5 summarizes the fresh end-to-end video-by-video re-evaluation across all 300 real SCFD clips using the upgraded HSEmotion + EMOTIC Module 2 and persistence-gated ThreatFusionEngine. Module 2 scored 20,164 person-frames in total: **{c_sum['expr_backend_counts'].get('hsemotion', 0):,} clear faces via hsemotion** and **{c_sum['expr_backend_counts'].get('emotic_context', 0):,} blurred/turned-away detections via emotic_context** (rescuing 31.74% of tracked detections from face-gate drops). Table 7.6 compares the legacy peak rule, heuristic multi-signal persistence rules, and the calibrated 5-fold out-of-fold **ClipMetaGate** (ROC-AUC **{meta_cv['oof_roc_auc']*100:.2f}%**, zero change to standalone weights).",
         size=12,
     )
     add_table(
@@ -1212,17 +1214,20 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     )
     add_table(
         doc,
-        "Table 7.6. Multi-signal persistence operating points across 300 real SCFD clips",
+        "Table 7.6. Persistence rules and 5-fold OOF ClipMetaGate operating points (300 SCFD clips)",
         ["Operating Rule (n = 300)", "Acc (%)", "Prec (%)", "Rec (%)", "F1 (%)", "FAR (%)"],
         [
             ["peak >= 0.32 (legacy)", "50.33", "50.17", "**100.00**", "66.82", "99.33"],
             ["mcov>=0.75 | viol>=4", "68.00", "61.25", "**98.00**", "75.38", "62.00"],
-            ["top5>=0.85 & mcov>=0.65", "73.67", "67.66", "**90.67**", "**77.49**", "43.33"],
-            ["mcov>=0.60 & viol>=1", "75.00", "72.73", "80.00", "76.19", "30.00"],
-            ["**mcov>=0.70 & viol>=2**", "**75.33**", "**76.76**", "72.67", "74.66", "**22.00**"],
+            ["top5>=0.85 & mcov>=0.65", "73.67", "67.66", "90.67", "77.49", "43.33"],
+            ["mcov>=0.70 & viol>=2", "75.33", "76.76", "72.67", "74.66", "**22.00**"],
+            [f"**MetaGate zero_fn ({m_ops['zero_fn']['threshold']:.3f})**", f"**{m_ops['zero_fn']['acc']*100:.2f}**", f"{m_ops['zero_fn']['prec']*100:.2f}", "**100.00**", f"{m_ops['zero_fn']['f1']*100:.2f}", f"{m_ops['zero_fn']['far']*100:.2f}"],
+            [f"MetaGate hr_98 ({m_ops['high_recall_98']['threshold']:.3f})", f"{m_ops['high_recall_98']['acc']*100:.2f}", f"{m_ops['high_recall_98']['prec']*100:.2f}", f"{m_ops['high_recall_98']['rec']*100:.2f}", f"{m_ops['high_recall_98']['f1']*100:.2f}", f"{m_ops['high_recall_98']['far']*100:.2f}"],
+            [f"MetaGate hr_96 ({m_ops['high_recall_96']['threshold']:.3f})", f"{m_ops['high_recall_96']['acc']*100:.2f}", f"{m_ops['high_recall_96']['prec']*100:.2f}", f"{m_ops['high_recall_96']['rec']*100:.2f}", f"{m_ops['high_recall_96']['f1']*100:.2f}", f"{m_ops['high_recall_96']['far']*100:.2f}"],
+            [f"**MetaGate bal_90 ({m_ops['balanced_90']['threshold']:.3f})**", f"**{m_ops['balanced_90']['acc']*100:.2f}**", f"**{m_ops['balanced_90']['prec']*100:.2f}**", f"{m_ops['balanced_90']['rec']*100:.2f}", f"**{m_ops['balanced_90']['f1']*100:.2f}**", f"{m_ops['balanced_90']['far']*100:.2f}"],
         ],
-        col_widths_in=[2.15, 0.80, 0.82, 0.82, 0.82, 0.84],
-        font_size=9.8,
+        col_widths_in=[2.35, 0.76, 0.78, 0.78, 0.78, 0.80],
+        font_size=9.1,
     )
     add_figure(
         doc,
@@ -1265,13 +1270,17 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
         doc,
         "This chapter interprets the empirical findings from Chapter 7, examining precision-recall trade-offs, context-fallback behavior, and evidence boundaries that inform real-world deployment.",
         size=12,
+        space_after=2.5,
+        line_spacing=1.15,
     )
 
     add_section_heading(doc, "8.1 Recall, precision, and false-alarm trade-offs")
     add_p(
         doc,
-        "In safety-critical surveillance, missing a genuine assault (false negative) carries severe human risk, motivating aggressive low-threshold calibration (medium = 0.32, ROI weapon = 0.16, MCOV = 0.45). However, full 300-clip inference demonstrates a sharp trade-off: single-frame peak aggregation captures 150/150 threat clips (0 FN) but flags 149/150 normal clips (99.33% FAR) largely because ROI weapon zoom repeatedly detects benign handheld items such as mobile phones, umbrellas, or shadows. Switching clip decisions to multi-signal persistence (Table 7.6) raises composite ROC-AUC from 60.30% to 80.29% and cuts FAR from 99.33% down to 22.00% (at 72.67% recall) or 43.33% (at 90.67% recall and 77.49% F1).",
+        f"Missing a genuine assault (false negative) carries severe human risk, motivating low thresholds (medium = 0.32, ROI weapon = 0.16, MCOV = 0.45). However, 300-clip inference shows a sharp trade-off: single-frame peak scoring captures 150/150 threats (0 FN) but flags 149/150 normal clips (99.33% FAR), mostly from benign handheld items in weapon ROI zoom. Heuristic persistence (Table 7.6) raises composite ROC-AUC to 80.29% and cuts FAR to 22.00% (at 72.67% recall). With **ClipMetaGate** (5-fold OOF ROC-AUC **{meta_cv['oof_roc_auc']*100:.2f}%**, weapon mAP@50 unchanged at 86.28%), zero-FN accuracy rises from 50.33% to **{m_ops['zero_fn']['acc']*100:.2f}%** (FAR {m_ops['zero_fn']['far']*100:.2f}%); double-CV SVM-RBF achieves **76.33% accuracy** at **99.33% recall** (1 FN); and balanced_90 reaches **{m_ops['balanced_90']['acc']*100:.2f}% accuracy** (**{m_ops['balanced_90']['prec']*100:.2f}% precision**) at **{m_ops['balanced_90']['rec']*100:.2f}% recall**.",
         size=12,
+        space_after=2.5,
+        line_spacing=1.15,
     )
 
     add_section_heading(doc, "8.2 Context fallback and domain shift")
@@ -1279,12 +1288,14 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
         doc,
         "Rescuing 6,400 blurred or turned-away person-frames out of 20,164 total detections (31.74%) confirms that face-only emotion classifiers lose nearly one-third of all CCTV observations. At the same time, EMOTIC's broader scene/posture cues naturally carry coarser class separation (0.7234 aggression AUC, 0.6393 distress AUC) than sharp frontal faces (0.9690 anger AUC on HSEmotion). Scaling EMOTIC risk conservatively (score_scale = 0.85) prevents context uncertainty from overriding strong weapon or motion evidence while keeping affect awareness continuous.",
         size=12,
+        space_after=2.5,
+        line_spacing=1.15,
     )
 
     add_section_heading(doc, "8.3 Limits of the evidence")
-    add_bullet(doc, "The 300 SCFD clips are short urban fight/noFight recordings; consequently, multi-second stalking/following events (min_duration_seconds = 3.5 s) recorded 0.00% activations on these clips and require dedicated corridor-following video benchmarks for quantitative validation.")
+    add_bullet(doc, "The 300 SCFD clips are short urban fight/noFight recordings; multi-second stalking/following events (min_duration_seconds = 3.5 s) recorded 0.00% activations and require dedicated corridor-following benchmarks.")
     add_bullet(doc, "Concealed-carry cues inferred from RGB wrist/hip gait asymmetry act strictly as behavioral risk flags; they cannot verify hidden objects physically without complementary sensors.")
-    add_bullet(doc, "Standalone weapon evaluation used clean Zenodo imagery (2,544 images) rather than Indian-campus live CCTV recordings, so localized hard-negative mining on everyday campus props (backpacks, tripods, bottles) remains essential before 24/7 deployment.")
+    add_bullet(doc, "Standalone weapon evaluation used clean Zenodo imagery (2,544 images) rather than Indian-campus live CCTV recordings, so localized hard-negative mining on everyday props remains essential before 24/7 deployment.")
     add_bullet(doc, "Full multi-stream FPS throughput benchmarking under TensorRT FP16/INT8 export was outside the scope of this single-GPU study.")
 
     add_center_subheading(doc, "Chapter Summary")
@@ -1292,6 +1303,8 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
         doc,
         "This chapter clarified the recall-versus-FAR trade-off, explained EMOTIC's complementary role over face-only baselines, and documented data and deployment limits honestly. Chapter 9 concludes the report and outlines priority future work.",
         size=12,
+        space_after=0,
+        line_spacing=1.15,
     )
 
     # -------------------------------------------------------------------------
@@ -1308,7 +1321,7 @@ def build_docx(out_docx: Path, toc_pages: dict[str, int] | None = None) -> list[
     add_section_heading(doc, "9.1 Conclusion")
     add_p(
         doc,
-        "This project delivered **An Intelligent Threat Detection Framework for Smart Surveillance**, unifying Indian-context weapon detection, in-the-wild facial and context-aware emotion recognition, optical-flow anomaly scoring, pose violence kinematics, and pairwise stalking analysis behind a shared YOLOv8n-Pose and BoT-SORT Re-ID tracking core under a strict zero-synthetic-data policy. Key verified outcomes include: (1) **86.28% mAP@50** across 2,544 held-out weapon images including regional blunt instruments; (2) **87.23% facial expression accuracy** (+17.49 percentage points over the prior 69.74% NLPCA-SVM baseline) with **86.69% anger recall** using HSEmotion enet_b2_8 + real-data probe, plus **28.51% mAP-26 / 0.7234 aggression AUC** from the EMOTIC body-plus-scene fallback; (3) **77.16% ROC-AUC** on 2,491 SCFD motion windows exceeding the published UCSD benchmark; and (4) full 300-clip end-to-end inference rescuing **6,400 blurred/turned-away person-frames** via EMOTIC, maintaining **100.00% threat recall** at threshold 0.32 while offering **80.29% composite ROC-AUC** and **22.00%\u201362.00% FAR** under multi-signal persistence rules. Sixteen automated unit and API tests pass, and both the FastAPI dashboard and CLI run seamlessly.",
+        f"This project delivered **An Intelligent Threat Detection Framework for Smart Surveillance**, unifying Indian-context weapon detection, in-the-wild facial and context-aware emotion recognition, optical-flow anomaly scoring, pose violence kinematics, and pairwise stalking analysis behind a shared YOLOv8n-Pose and BoT-SORT Re-ID tracking core under a strict zero-synthetic-data policy. Key verified outcomes include: (1) **86.28% mAP@50** across 2,544 held-out weapon images including regional blunt instruments; (2) **87.23% facial expression accuracy** (+17.49 percentage points over the prior 69.74% NLPCA-SVM baseline) with **86.69% anger recall** using HSEmotion enet_b2_8 + real-data probe, plus **28.51% mAP-26 / 0.7234 aggression AUC** from the EMOTIC body-plus-scene fallback; (3) **77.16% ROC-AUC** on 2,491 SCFD motion windows exceeding the published UCSD benchmark; and (4) full 300-clip end-to-end inference rescuing **6,400 blurred/turned-away person-frames** via EMOTIC, maintaining **100.00% threat recall** while the calibrated **ClipMetaGate** lifts 5-fold OOF **ROC-AUC to {meta_cv['oof_roc_auc']*100:.2f}%**, zero-FN accuracy from 50.33% to **{m_ops['zero_fn']['acc']*100:.2f}%** (FAR {m_ops['zero_fn']['far']*100:.2f}%), and balanced accuracy to **{m_ops['balanced_90']['acc']*100:.2f}%** at {m_ops['balanced_90']['rec']*100:.2f}% recall (all standalone weights unchanged). Seventeen automated unit and API tests pass, and both the FastAPI dashboard and CLI run seamlessly.",
         size=12,
     )
 
