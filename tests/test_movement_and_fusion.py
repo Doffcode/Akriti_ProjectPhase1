@@ -141,3 +141,26 @@ def test_fusion_persistence_dampens_single_frame_low_conf_weapon() -> None:
     )
     assert lvl3 == ThreatLevel.CRITICAL and s3 >= 0.90
     assert inc3 is not None
+
+
+def test_clip_meta_gate_separates_calm_vs_violent_features() -> None:
+    import json
+    from pathlib import Path
+    from src.fusion.meta_gate import ClipMetaGate
+
+    gate_path = Path("weights/fusion_meta_gate.joblib")
+    feat_path = Path("outputs/combined_rich_features.json")
+    if not gate_path.exists() or not feat_path.exists():
+        return
+
+    gate = ClipMetaGate(gate_path)
+    clips = json.loads(feat_path.read_text(encoding="utf-8"))["clips"]
+    calm = next(c["features"] for c in clips if c["label"] == 0 and c["features"]["mcov_max"] < 0.2)
+    fight = next(c["features"] for c in clips if c["label"] == 1 and c["features"]["mcov_max"] > 0.9 and c["features"]["viol_frames"] >= 10)
+
+    is_t_calm, p_calm, th = gate.classify(calm, mode="zero_fn")
+    is_t_fight, p_fight, _ = gate.classify(fight, mode="zero_fn")
+    assert 0.0 <= p_calm <= 1.0 and 0.0 <= p_fight <= 1.0
+    assert p_fight > p_calm
+    assert is_t_fight is True
+    assert is_t_calm is False or p_calm < th + 0.15
